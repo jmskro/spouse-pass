@@ -113,6 +113,7 @@
       <div id="filter-pills" class="flex gap-2 overflow-x-auto hide-scrollbar pb-3 mb-2">
         <button data-filter="All" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">All</button>
         <button data-filter="Spouse Pass" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Spouse Pass</button>
+        <button data-filter="Family Pass" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Family Pass</button>
         <button data-filter="VIP No Kids" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">VIP No Kids</button>
         <button data-filter="Premier Solo" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Premier Solo</button>
       </div>
@@ -265,8 +266,9 @@
           </div>
           <div>
             <label class="text-xs font-semibold text-stone-600 block mb-1">Tier</label>
-            <div class="grid grid-cols-3 gap-2" id="idea-tier-pills">
+            <div class="grid grid-cols-2 gap-2" id="idea-tier-pills">
               <button type="button" data-tier="Spouse Pass" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-[#1C1917] text-white">Spouse Pass</button>
+              <button type="button" data-tier="Family Pass" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-600">Family Pass</button>
               <button type="button" data-tier="VIP No Kids" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-600">VIP No Kids</button>
               <button type="button" data-tier="Premier Solo" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-600">Premier Solo</button>
             </div>
@@ -340,11 +342,11 @@
   <script>
     const BASE_PASSES = [
       { id: 'la-piscina', title: 'La Piscina', tier: 'Spouse Pass', details: 'Shrimp fajitas & rooftop vibes' },
-      { id: 'matts-el-rancho', title: "Matt's El Rancho", tier: 'Spouse Pass', details: 'Family dinner with a frozen margarita' },
+      { id: 'matts-el-rancho', title: "Matt's El Rancho", tier: 'Family Pass', details: 'Family dinner with a frozen margarita' },
       { id: 'aba', title: 'Aba', tier: 'Spouse Pass', details: 'Use our gift cards on South Congress' },
       { id: 'driskill', title: 'The Driskill Grill', tier: 'VIP No Kids', details: "Poke Pat Green's eyes out" },
-      { id: 'ski-shores', title: 'Ski Shores', tier: 'Spouse Pass', details: 'Family double date with Sam, Bryan and Sloan' },
-      { id: 'county-line', title: 'County Line on the Lake', tier: 'Spouse Pass', details: 'Church and Beef Ribs' },
+      { id: 'ski-shores', title: 'Ski Shores', tier: 'Family Pass', details: 'Family double date with Sam, Bryan and Sloan' },
+      { id: 'county-line', title: 'County Line on the Lake', tier: 'Family Pass', details: 'Church and Beef Ribs' },
       { id: 'josephine-house', title: 'Josephine House', tier: 'VIP No Kids', details: 'Brunch and a sitter' },
       { id: 'jeffreys', title: "Jeffrey's", tier: 'VIP No Kids', details: 'Celebrate a big win at HS Interiors' },
       { id: 'clarks', title: "Clark's", tier: 'VIP No Kids', details: 'Shrimp Toast' },
