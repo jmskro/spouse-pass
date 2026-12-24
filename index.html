@@ -1,1128 +1,125 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Spouse Pass" />
-  <meta name="theme-color" content="#FAF8F5" />
-  <title>Spouse Pass — Raquel's 2027 All-Access</title>
-
-  <!-- Fonts: Playfair Display (Editorial Serif) + Inter (Clean iOS-like Sans) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'sans-serif'],
-            serif: ['Playfair Display', 'Georgia', 'serif'],
-          },
-          colors: {
-            alabaster: '#FAF8F5',
-            cream: '#F3EFE9',
-            espresso: '#1C1917',
-            stonewarm: '#78716C',
-            terracotta: '#B85D43',
-            sage: '#5E7261',
-            goldsoft: '#C5A065',
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    :root {
-      --bg-alabaster: #FAF8F5;
-      --text-espresso: #1C1917;
-      --terracotta: #B85D43;
-      --sage: #5E7261;
-    }
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      background-color: #EFECE6;
-      color: var(--text-espresso);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      margin: 0;
-      padding: 0;
-      overscroll-behavior-y: none;
-    }
-
-    /* Native iOS App Shell (centered phone frame on desktop, full-bleed on mobile) */
-    #app-shell {
-      background-color: var(--bg-alabaster);
-      min-height: 100dvh;
-      max-width: 480px;
-      margin: 0 auto;
-      position: relative;
-      box-shadow: 0 20px 60px rgba(28, 25, 23, 0.08);
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
-    }
-
-    /* Hide scrollbars cleanly */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Frosted glass header & tab bar */
-    .ios-glass {
-      background: rgba(250, 248, 245, 0.86);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-    }
-
-    /* Luxury membership hero card shimmer */
-    .hero-card {
-      background: linear-gradient(135deg, #1C1917 0%, #2D2622 52%, #3A2E29 100%);
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      top: -60%;
-      left: -30%;
-      width: 160%;
-      height: 160%;
-      background: radial-gradient(circle at 75% 25%, rgba(197, 160, 101, 0.22) 0%, rgba(184, 93, 67, 0.08) 38%, transparent 68%);
-      pointer-events: none;
-    }
-
-    /* Smooth bottom sheet animation */
-    #sheet-backdrop {
-      transition: opacity 0.25s ease;
-    }
-    #sheet-panel {
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Tab fade transition */
-    .tab-view {
-      animation: fadeSlide 0.28s ease-out;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Subtle confetti canvas */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 100;
-    }
-
-    /* Touch press feedback */
-    .pressable:active {
-      transform: scale(0.975);
-      transition: transform 0.1s ease;
-    }
-
-    /* Additional bottom-sheet animations for Add Idea & Settings */
-    #add-sheet-backdrop,
-    #settings-sheet-backdrop {
-      transition: opacity 0.25s ease;
-    }
-    #add-sheet-panel,
-    #settings-sheet-panel {
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-  </style>
-</head>
-<body>
-
+<!-- ... existing code ... -->
   <!-- Confetti Layer -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Main iOS App Shell -->
-  <div id="app-shell">
-
-    <!-- Sticky iOS Top Header -->
-    <header class="ios-glass sticky top-0 z-30 border-b border-stone-200/70 px-5 pt-[max(14px,env(safe-area-inset-top))] pb-3.5">
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta">2027 Annual Access</p>
-          <h1 class="font-serif text-[26px] font-semibold leading-tight tracking-tight text-espresso">Spouse Pass</h1>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <div class="text-right">
-            <p class="text-[13px] font-semibold text-espresso leading-tight">Hi, Raquel</p>
-            <p class="text-[11px] text-stonewarm" id="header-tier-status">All-Access VIP</p>
-          </div>
-          <button id="open-settings-btn" type="button" class="pressable h-10 w-10 rounded-full bg-cream text-espresso flex items-center justify-center border border-stone-200/80 shadow-sm" aria-label="Settings">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </button>
-          <div class="h-10 w-10 rounded-full bg-espresso text-alabaster flex items-center justify-center font-serif text-base font-semibold shadow-sm border border-goldsoft/40">
-            R
-          </div>
-        </div>
+  <!-- Closed-Testing Sign-In Gate (shown until approved Google account signs in) -->
+  <div id="auth-gate" class="fixed inset-0 z-[60] bg-alabaster flex items-center justify-center p-6">
+    <div class="w-full max-w-[380px] rounded-[28px] bg-white p-7 border border-stone-200/80 shadow-[0_20px_50px_rgba(28,25,23,0.08)] text-center">
+      <div class="h-14 w-14 rounded-2xl bg-espresso text-[#E6CFA5] flex items-center justify-center font-serif text-2xl font-semibold mx-auto shadow-sm border border-goldsoft/40">
+        R
       </div>
-    </header>
-
-    <!-- Main Content Area -->
-    <main class="px-5 pt-5">
-
-      <!-- ==================== TAB 1: PASSES ==================== -->
-      <section id="tab-passes" class="tab-view space-y-5">
-
-        <!-- Hero Membership Card -->
-        <div class="hero-card rounded-[24px] p-5 text-alabaster shadow-[0_14px_34px_rgba(28,25,23,0.16)]">
-          <div class="relative z-10">
-            <div class="flex items-start justify-between">
-              <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E6CFA5] border border-white/10">
-                  <span class="h-1.5 w-1.5 rounded-full bg-[#E6CFA5]"></span>
-                  Founding Member
-                </span>
-                <h2 class="font-serif text-[22px] font-semibold mt-2.5 leading-snug">
-                  Spouse Pass<br/>
-                  <span class="italic font-normal text-[#EAE3DA]">2027 Annual All-Access</span>
-                </h2>
-              </div>
-              <!-- Minimalist Emblem SVG -->
-              <svg class="w-9 h-9 text-[#E6CFA5] opacity-90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-                <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" stroke-linejoin="round"/>
-              </svg>
-            </div>
-
-            <!-- Credits Stats Bar -->
-            <div class="mt-5 pt-4 border-t border-white/12 flex items-end justify-between">
-              <div>
-                <p class="text-[11px] uppercase tracking-[0.14em] text-white/60 font-medium">Remaining Credits</p>
-                <p class="text-[28px] font-semibold leading-none mt-1 tracking-tight">
-                  <span id="credits-remaining">17</span>
-                  <span class="text-[14px] font-normal text-white/50">/ <span id="credits-total">17</span></span>
-                </p>
-              </div>
-              <div class="text-right">
-                <p class="text-[11px] uppercase tracking-[0.14em] text-white/60 font-medium">PTO Windows</p>
-                <p class="text-[16px] font-semibold text-[#E6CFA5] mt-1"><span id="hero-pto-count">0</span> claimed</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Horizontal Filter Pills -->
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-5 px-5" id="filter-pills">
-          <button data-filter="All" class="filter-pill pressable shrink-0 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-all bg-espresso text-alabaster shadow-sm">
-            All
-          </button>
-          <button data-filter="Spouse Pass" class="filter-pill pressable shrink-0 rounded-full px-4 py-2.5 text-[13px] font-medium transition-all bg-white text-espresso border border-stone-200">
-            Spouse Pass
-          </button>
-          <button data-filter="VIP No Kids" class="filter-pill pressable shrink-0 rounded-full px-4 py-2.5 text-[13px] font-medium transition-all bg-white text-espresso border border-stone-200">
-            VIP No Kids
-          </button>
-          <button data-filter="Premier Solo" class="filter-pill pressable shrink-0 rounded-full px-4 py-2.5 text-[13px] font-medium transition-all bg-white text-espresso border border-stone-200">
-            Premier Solo
-          </button>
-        </div>
-
-        <!-- Experience Cards List -->
-        <div class="space-y-3.5" id="experiences-list">
-          <!-- Populated dynamically by JS -->
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: HOLIDAYS ==================== -->
-      <section id="tab-pto" class="tab-view hidden space-y-5">
-
-        <!-- Intro Banner -->
-        <div class="rounded-[22px] bg-white p-5 border border-stone-200/80 shadow-[0_6px_24px_rgba(28,25,23,0.04)]">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-sage">2027 Strategic Calendar</p>
-          <h2 class="font-serif text-[22px] font-semibold text-espresso mt-1">Holiday Windows</h2>
-          <p class="text-[13px] text-stonewarm mt-1.5 leading-relaxed">
-            Every 4-day PTO block engineered to turn into 9–10 consecutive days off—aligned with the 2027 school calendar.
-          </p>
-        </div>
-
-        <!-- Main 4-Day PTO Windows -->
-        <div class="space-y-3" id="pto-main-list">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Bonus No-Missed-School Gaps -->
-        <div class="pt-2">
-          <div class="flex items-center justify-between mb-3 px-0.5">
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-terracotta">Zero / Low School Impact</p>
-              <h3 class="font-serif text-[20px] font-semibold text-espresso">Bonus Gaps</h3>
-            </div>
-            <span class="rounded-full bg-cream px-3 py-1 text-[11px] font-semibold text-espresso">1–4 Days PTO</span>
-          </div>
-          <div class="space-y-3" id="pto-bonus-list">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: REDEEMED ==================== -->
-      <section id="tab-redeemed" class="tab-view hidden space-y-5">
-        <div class="rounded-[22px] bg-white p-5 border border-stone-200/80 shadow-[0_6px_24px_rgba(28,25,23,0.04)] flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-terracotta">Memory Log</p>
-            <h2 class="font-serif text-[22px] font-semibold text-espresso mt-0.5">Redeemed Passes</h2>
-            <p class="text-[13px] text-stonewarm mt-1" id="redeemed-subtitle">Your 2027 booked &amp; enjoyed dates</p>
-          </div>
-          <div class="h-12 w-12 rounded-2xl bg-terracotta/10 text-terracotta flex items-center justify-center font-serif text-xl font-bold" id="redeemed-count-badge">
-            0
-          </div>
-        </div>
-
-        <!-- Redeemed List -->
-        <div class="space-y-3.5" id="redeemed-list">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Claimed PTO Summary -->
-        <div id="redeemed-pto-section" class="hidden pt-2">
-          <h3 class="font-serif text-[19px] font-semibold text-espresso mb-3 px-0.5">Claimed PTO Windows</h3>
-          <div class="space-y-3" id="redeemed-pto-list"></div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Fixed Bottom iOS Tab Bar -->
-    <nav class="ios-glass fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 border-t border-stone-200/80 px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
-      <div class="grid grid-cols-3 gap-1">
-        <button data-tab="passes" class="nav-btn pressable flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="5" width="20" height="14" rx="3"/>
-            <path d="M2 10h20"/>
-          </svg>
-          <span class="text-[11px] font-semibold mt-1">Passes</span>
-        </button>
-
-        <button data-tab="pto" class="nav-btn pressable flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-400">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="3"/>
-            <path d="M16 2v4M8 2v4M3 10h18"/>
-          </svg>
-          <span class="text-[11px] font-medium mt-1">Holidays</span>
-        </button>
-
-        <button data-tab="redeemed" class="nav-btn pressable relative flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-400">
-          <div class="relative">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 6L9 17l-5-5"/>
-            </svg>
-            <span id="nav-redeemed-dot" class="hidden absolute -top-0.5 -right-1.5 h-2 w-2 rounded-full bg-terracotta"></span>
-          </div>
-          <span class="text-[11px] font-medium mt-1">Redeemed</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Floating '+' Button (Add New Idea) -->
-    <button id="fab-add-idea" type="button" class="pressable fixed bottom-[calc(86px+env(safe-area-inset-bottom))] right-5 z-40 h-14 w-14 rounded-full bg-terracotta text-alabaster shadow-[0_10px_28px_rgba(184,93,67,0.42)] flex items-center justify-center border border-white/25" aria-label="Add a New Idea">
-      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <path d="M12 5v14M5 12h14"/>
-      </svg>
-    </button>
-
-    <!-- iOS Bottom Sheet Modal for Redeeming -->
-    <div id="sheet-backdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] opacity-0 pointer-events-none flex items-end justify-center">
-      <div id="sheet-panel" class="w-full max-w-[480px] bg-alabaster rounded-t-[28px] p-6 pb-[max(26px,env(safe-area-inset-bottom))] translate-y-full shadow-2xl">
-        <div class="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-5"></div>
-
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span id="sheet-tier-badge" class="inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] bg-cream text-espresso"></span>
-            <h3 id="sheet-title" class="font-serif text-[24px] font-semibold text-espresso mt-2 leading-tight"></h3>
-            <p id="sheet-subtitle" class="text-[14px] text-stonewarm mt-1"></p>
-          </div>
-          <button id="sheet-close" class="h-9 w-9 rounded-full bg-cream text-espresso flex items-center justify-center shrink-0 pressable" aria-label="Close">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="mt-5 space-y-4">
-          <div>
-            <label for="sheet-date" class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Preferred Date</label>
-            <input id="sheet-date" type="date" class="w-full rounded-xl bg-white border border-stone-200 px-4 py-3 text-[15px] text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
-          </div>
-
-          <div>
-            <label for="sheet-note" class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Note / Request (optional)</label>
-            <textarea id="sheet-note" rows="2" placeholder="e.g., Book the sitter for 6pm, corner booth please..." class="w-full rounded-xl bg-white border border-stone-200 px-4 py-3 text-[15px] text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta resize-none"></textarea>
-          </div>
-        </div>
-
-        <button id="sheet-confirm" class="pressable mt-6 w-full rounded-2xl bg-espresso text-alabaster py-4 text-[15px] font-semibold shadow-lg shadow-espresso/15 flex items-center justify-center gap-2">
-          <span>Confirm &amp; Redeem Pass</span>
-        </button>
-      </div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta mt-4">Private 2027 Access</p>
+      <h2 class="font-serif text-[26px] font-semibold text-espresso mt-1">Spouse Pass</h2>
+      <p class="text-[13px] text-stonewarm mt-2 leading-relaxed">
+        Sign in with your approved Google account to sync passes and holiday windows in real time.
+      </p>
+      <button id="google-signin-btn" type="button" class="pressable mt-6 w-full rounded-2xl bg-espresso text-alabaster py-3.5 px-4 text-[14px] font-semibold shadow-lg shadow-espresso/15 flex items-center justify-center gap-2.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <p id="auth-error" class="hidden mt-3 text-[12px] text-terracotta font-medium"></p>
     </div>
-
-    <!-- iOS Bottom Sheet Modal: Add a New Idea -->
-    <div id="add-sheet-backdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] opacity-0 pointer-events-none flex items-end justify-center">
-      <div id="add-sheet-panel" class="w-full max-w-[480px] bg-alabaster rounded-t-[28px] p-6 pb-[max(26px,env(safe-area-inset-bottom))] translate-y-full shadow-2xl max-h-[90dvh] overflow-y-auto no-scrollbar">
-        <div class="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-5"></div>
-
-        <!-- Form View -->
-        <div id="add-idea-form-view">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <span class="inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] bg-terracotta/10 text-terracotta">New Experience</span>
-              <h3 class="font-serif text-[24px] font-semibold text-espresso mt-2 leading-tight">Add a New Idea</h3>
-              <p class="text-[13px] text-stonewarm mt-1">Drop a spot, date night, or solo recharge idea into your 2027 pass.</p>
-            </div>
-            <button id="add-sheet-close" type="button" class="h-9 w-9 rounded-full bg-cream text-espresso flex items-center justify-center shrink-0 pressable" aria-label="Close">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
-          </div>
-
-          <form id="add-idea-form" class="mt-5 space-y-4">
-            <div>
-              <label for="new-idea-title" class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Experience / Spot Name *</label>
-              <input id="new-idea-title" type="text" required placeholder="e.g., Red Ash, Pottery Class, Sunset Boat..." class="w-full rounded-xl bg-white border border-stone-200 px-4 py-3 text-[15px] text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
-            </div>
-
-            <div>
-              <span class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Pass Tier</span>
-              <div class="grid grid-cols-3 gap-2" id="new-idea-tier-pills">
-                <button type="button" data-tier="Spouse Pass" class="tier-select-pill pressable rounded-xl py-2.5 px-2 text-[12px] font-semibold border transition-all bg-espresso text-alabaster border-espresso">Spouse Pass</button>
-                <button type="button" data-tier="VIP No Kids" class="tier-select-pill pressable rounded-xl py-2.5 px-2 text-[12px] font-medium border transition-all bg-white text-espresso border-stone-200">VIP No Kids</button>
-                <button type="button" data-tier="Premier Solo" class="tier-select-pill pressable rounded-xl py-2.5 px-2 text-[12px] font-medium border transition-all bg-white text-espresso border-stone-200">Premier Solo</button>
-              </div>
-            </div>
-
-            <div>
-              <label for="new-idea-details" class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Short Description / Vibe</label>
-              <input id="new-idea-details" type="text" placeholder="e.g., Wood-fired dinner & cocktails" class="w-full rounded-xl bg-white border border-stone-200 px-4 py-3 text-[15px] text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
-            </div>
-
-            <div>
-              <label for="new-idea-notes" class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Notes (optional)</label>
-              <textarea id="new-idea-notes" rows="2" placeholder="e.g., Good for a Friday night when we have a sitter..." class="w-full rounded-xl bg-white border border-stone-200 px-4 py-3 text-[15px] text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta resize-none"></textarea>
-            </div>
-
-            <button type="submit" class="pressable mt-2 w-full rounded-2xl bg-espresso text-alabaster py-4 text-[15px] font-semibold shadow-lg shadow-espresso/15 flex items-center justify-center gap-2">
-              <span>Add to Spouse Pass</span>
-            </button>
-          </form>
-        </div>
-
-        <!-- Confirmation View -->
-        <div id="add-idea-confirm-view" class="hidden text-center py-2">
-          <div class="h-14 w-14 rounded-full bg-sage/15 text-sage flex items-center justify-center text-2xl mx-auto">✓</div>
-          <h3 class="font-serif text-[24px] font-semibold text-espresso mt-3">Added to Your Pass!</h3>
-          <p class="text-[14px] text-stonewarm mt-1.5 leading-relaxed" id="add-confirm-status">
-            Saved live to your 2027 grid.
-          </p>
-          <div class="mt-5 rounded-2xl bg-white border border-stone-200/80 p-4 text-left">
-            <span id="add-confirm-tier" class="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] bg-cream text-espresso"></span>
-            <p id="add-confirm-title" class="font-serif text-[18px] font-semibold text-espresso mt-1.5"></p>
-            <p id="add-confirm-details" class="text-[13px] text-stonewarm mt-0.5"></p>
-          </div>
-          <a id="email-jacob-link" href="#" class="pressable mt-5 w-full rounded-2xl bg-terracotta text-alabaster py-4 text-[15px] font-semibold shadow-lg shadow-terracotta/20 flex items-center justify-center gap-2">
-            <span>Email Jacob This Idea</span>
-          </a>
-          <button id="add-confirm-done" type="button" class="pressable mt-3 w-full rounded-2xl bg-cream text-espresso py-3.5 text-[14px] font-semibold">
-            Done
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- iOS Bottom Sheet Modal: Settings -->
-    <div id="settings-sheet-backdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] opacity-0 pointer-events-none flex items-end justify-center">
-      <div id="settings-sheet-panel" class="w-full max-w-[480px] bg-alabaster rounded-t-[28px] p-6 pb-[max(26px,env(safe-area-inset-bottom))] translate-y-full shadow-2xl">
-        <div class="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-5"></div>
-
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] bg-cream text-espresso">Jacob's Setup</span>
-            <h3 class="font-serif text-[24px] font-semibold text-espresso mt-2 leading-tight">Notification Settings</h3>
-            <p class="text-[13px] text-stonewarm mt-1">Configure how new ideas reach you.</p>
-          </div>
-          <button id="settings-sheet-close" type="button" class="h-9 w-9 rounded-full bg-cream text-espresso flex items-center justify-center shrink-0 pressable" aria-label="Close">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="mt-5 space-y-4">
-          <div>
-            <label for="setting-email" class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Notification Email Address</label>
-            <input id="setting-email" type="email" placeholder="jacob@example.com" class="w-full rounded-xl bg-white border border-stone-200 px-4 py-3 text-[15px] text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
-          </div>
-
-          <div>
-            <label for="setting-webhook" class="block text-[12px] font-semibold uppercase tracking-[0.12em] text-stonewarm mb-1.5">Google Apps Script Web App URL</label>
-            <input id="setting-webhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-white border border-stone-200 px-4 py-3 text-[14px] text-espresso placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
-            <p class="text-[12px] text-stonewarm mt-2 leading-relaxed">
-              When set, new ideas are silently logged to your Google Sheet via POST. Leaving the URL blank uses the one-tap <strong>Email Jacob</strong> button.
-            </p>
-          </div>
-        </div>
-
-        <button id="save-settings-btn" type="button" class="pressable mt-6 w-full rounded-2xl bg-espresso text-alabaster py-4 text-[15px] font-semibold shadow-lg shadow-espresso/15">
-          Save Settings
-        </button>
-      </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-espresso text-alabaster px-4 py-2.5 rounded-full text-[13px] font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-8px] whitespace-nowrap">
-      Pass redeemed!
-    </div>
-
   </div>
 
-  <script>
-    // =========================================================================
-    // DATA DEFINITIONS
-    // =========================================================================
-    const EXPERIENCES = [
-      // Spouse Pass
-      { id: 'la-piscina', tier: 'Spouse Pass', title: 'La Piscina', subtitle: 'Shrimp fajitas', emoji: '🍤' },
-      { id: 'matts-el-rancho', tier: 'Spouse Pass', title: "Matt's El Rancho", subtitle: 'Family dinner with a frozen margarita', emoji: '🍹' },
-      { id: 'aba', tier: 'Spouse Pass', title: 'Aba', subtitle: 'Use our gift cards', emoji: '🌿' },
-      { id: 'driskill-grill', tier: 'Spouse Pass', title: 'The Driskill Grill', subtitle: "Poke Pat Green's eyes out", emoji: '🥂' },
-      { id: 'ski-shores', tier: 'Spouse Pass', title: 'Ski Shores', subtitle: 'Family double date with Sam, Bryan and Sloan', emoji: '🚤' },
-      { id: 'county-line', tier: 'Spouse Pass', title: 'County Line on the Lake', subtitle: 'Church and Beef Ribs', emoji: '🌅' },
-      { id: 'clarks', tier: 'Spouse Pass', title: "Clark's", subtitle: 'Shrimp Toast', emoji: '🦪' },
-      { id: 'matties', tier: 'Spouse Pass', title: "Mattie's", subtitle: 'Brunch with peacocks', emoji: '🦚' },
-      { id: 'donns-depot', tier: 'Spouse Pass', title: "Donn's Depot", subtitle: 'Two-steppin lessons with your husband', emoji: '🤠' },
-      { id: 'santa-monica-proper', tier: 'Spouse Pass', title: 'Santa Monica Proper (NYE)', subtitle: 'Spa day or football', emoji: '✨' },
+  <!-- Main iOS App Shell -->
+<!-- ... existing code ... -->
+  <!-- Firebase Auth + App Check + Firestore Real-Time Cloud Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-      // VIP No Kids Pass
-      { id: 'josephine-house', tier: 'VIP No Kids', title: 'Josephine House', subtitle: 'Brunch and a sitter', emoji: '🥐' },
-      { id: 'jeffreys', tier: 'VIP No Kids', title: "Jeffrey's", subtitle: 'Celebrate a big win at HS Interiors', emoji: '🍾' },
-      { id: 'luties', tier: 'VIP No Kids', title: "Lutie's at the Commodore Perry Estate", subtitle: 'Garden cocktails & a sitter', emoji: '🍸' },
-      { id: 'fabrik', tier: 'VIP No Kids', title: 'Fabrik', subtitle: 'Vegan tasting menu night', emoji: '🌱' },
-
-      // Premier Solo Pass
-      { id: 'walk-solo', tier: 'Premier Solo', title: 'Walk by yourself', subtitle: 'Zero-guilt solo stroll', emoji: '🎧' },
-      { id: 'hobby-solo', tier: 'Premier Solo', title: 'TBD Hobby by yourself', subtitle: 'Pottery, Painting, or Crafting', emoji: '🎨' },
-      { id: 'leona-cafe', tier: 'Premier Solo', title: 'Leona Botanical Café & Bar', subtitle: 'Solo coffee + zero-guilt afternoon', emoji: '☕' },
-    ];
-
-    const PTO_MAIN = [
-      { id: 'pto-jan', dates: 'Jan 19–22 (Tue–Fri)', pto: '4 days PTO', total: '9 days off (Jan 16–24)', overlap: 'MLK Day: Mon, Jan 18', tier: 'VIP No Kids Pass', highlight: false },
-      { id: 'pto-feb', dates: 'Feb 16–19 (Tue–Fri)', pto: '4 days PTO', total: '9 days off (Feb 13–21)', overlap: "Presidents' Day: Mon, Feb 15", tier: 'VIP No Kids Pass', highlight: false },
-      { id: 'pto-jun1', dates: 'Jun 1–4 (Tue–Fri)', pto: '4 days PTO', total: '9 days off (May 29–Jun 6)', overlap: 'Last Day May 27 / Memorial Day May 31', tier: 'Family Holiday (Zero missed school)', highlight: true },
-      { id: 'pto-jun2', dates: 'Jun 14–17 (Mon–Thu)', pto: '4 days PTO', total: '9 days off (Jun 12–20)', overlap: 'Juneteenth Mon, Jun 21 (observed)', tier: 'Family Holiday', highlight: false },
-      { id: 'pto-jul', dates: 'Jul 6–9 (Tue–Fri)', pto: '4 days PTO', total: '9 days off (Jul 3–11)', overlap: 'Summer Break (July 4th week)', tier: 'Family Holiday', highlight: false },
-      { id: 'pto-sep', dates: 'Sep 7–10 (Tue–Fri)', pto: '4 days PTO', total: '9 days off (Sep 4–12)', overlap: 'Labor Day (early fall)', tier: 'VIP No Kids Pass', highlight: false },
-      { id: 'pto-nov', dates: 'Nov 22–24, 26', pto: '4 days PTO', total: '9 days off (Nov 20–28)', overlap: 'Thanksgiving Break', tier: 'Family Holiday', highlight: false },
-      { id: 'pto-dec', dates: 'Dec 27–30', pto: '4 days PTO', total: '10 days off (Dec 25–Jan 3)', overlap: 'Winter Break', tier: 'Santa Monica Proper NYE', highlight: true },
-    ];
-
-    const PTO_BONUS = [
-      { id: 'bonus-good-friday', dates: 'Good Friday (Mar 26)', pto: '1 day PTO', total: '4-day weekend', overlap: 'Take Thu Mar 25 or Mon Mar 29', tier: 'Quick Escape' },
-      { id: 'bonus-pled', dates: 'PLED Day (Fri, Apr 30)', pto: '1 day PTO', total: '4-day weekend', overlap: "Take Mon May 3 (Raquel's Birthday!)", tier: "Birthday Weekend" },
-      { id: 'bonus-juneteenth', dates: 'Juneteenth (Mon, Jun 21)', pto: '4 days PTO', total: '9-day summer block', overlap: 'Take Tue–Fri Jun 22–25', tier: 'Family Holiday' },
-    ];
-
-    // =========================================================================
-    // STATE & LOCALSTORAGE
-    // =========================================================================
-    const STORAGE_KEY_REDEEMED = 'spouse_pass_redeemed_v1';
-    const STORAGE_KEY_PTO = 'spouse_pass_pto_v1';
-    const STORAGE_KEY_CUSTOM_IDEAS = 'spouse_pass_custom_ideas_v1';
-    const STORAGE_KEY_SETTINGS = 'spouse_pass_settings_v1';
-
-    let state = {
-      activeTab: 'passes',
-      activeFilter: 'All',
-      redeemed: JSON.parse(localStorage.getItem(STORAGE_KEY_REDEEMED) || '{}'),
-      claimedPto: JSON.parse(localStorage.getItem(STORAGE_KEY_PTO) || '{}'),
-      customIdeas: JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_IDEAS) || '[]'),
-      settings: JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{"email":"","webhookUrl":""}'),
-      selectedPassId: null,
-      newIdeaTier: 'Spouse Pass',
+    const firebaseConfig = {
+      apiKey: "AIzaSyC31arosPVXPnBVPHgLi-Ufium18rLJl9w",
+      authDomain: "spouse-pass.firebaseapp.com",
+      projectId: "spouse-pass",
+      storageBucket: "spouse-pass.firebasestorage.app",
+      messagingSenderId: "538061611938",
+      appId: "1:538061611938:web:a00ba5b9316beecd5348fb",
+      measurementId: "G-04BTHJSXF4"
     };
 
-    function getAllExperiences() {
-      return [...EXPERIENCES, ...state.customIdeas];
-    }
+    // Replace with your reCAPTCHA v3 Site Key from Google reCAPTCHA Admin Console
+    const RECAPTCHA_SITE_KEY = "6Le2N1AuAAAAANMurRYMawe8B1NEM3H3ZBgxfvRD";
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY_REDEEMED, JSON.stringify(state.redeemed));
-      localStorage.setItem(STORAGE_KEY_PTO, JSON.stringify(state.claimedPto));
-      localStorage.setItem(STORAGE_KEY_CUSTOM_IDEAS, JSON.stringify(state.customIdeas));
-      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings));
-    }
+    try {
+      const app = initializeApp(firebaseConfig);
 
-    // Tier badge styling
-    function getTierStyles(tier) {
-      if (tier === 'VIP No Kids') {
-        return {
-          bg: 'bg-[#B85D43]/10',
-          text: 'text-[#B85D43]',
-          border: 'border-[#B85D43]/20',
-          label: 'VIP No Kids',
-        };
-      }
-      if (tier === 'Premier Solo') {
-        return {
-          bg: 'bg-[#5E7261]/12',
-          text: 'text-[#4B5E4E]',
-          border: 'border-[#5E7261]/25',
-          label: 'Premier Solo',
-        };
-      }
-      return {
-        bg: 'bg-[#1C1917]/6',
-        text: 'text-[#1C1917]',
-        border: 'border-[#1C1917]/12',
-        label: 'Spouse Pass',
-      };
-    }
-
-    // =========================================================================
-    // RENDERING FUNCTIONS
-    // =========================================================================
-    function updateHeaderAndHero() {
-      const total = getAllExperiences().length;
-      const used = Object.keys(state.redeemed).length;
-      const remaining = Math.max(0, total - used);
-      const ptoCount = Object.keys(state.claimedPto).length;
-
-      document.getElementById('credits-remaining').textContent = remaining;
-      document.getElementById('credits-total').textContent = total;
-      document.getElementById('hero-pto-count').textContent = ptoCount;
-      document.getElementById('redeemed-count-badge').textContent = used;
-
-      const dot = document.getElementById('nav-redeemed-dot');
-      if (used > 0) dot.classList.remove('hidden');
-      else dot.classList.add('hidden');
-    }
-
-    function renderExperiences() {
-      const container = document.getElementById('experiences-list');
-      const allExps = getAllExperiences();
-      const filtered = state.activeFilter === 'All'
-        ? allExps
-        : allExps.filter(e => e.tier === state.activeFilter);
-
-      container.innerHTML = filtered.map(exp => {
-        const ts = getTierStyles(exp.tier);
-        const isRedeemed = Boolean(state.redeemed[exp.id]);
-        const entry = state.redeemed[exp.id];
-
-        return `
-          <div class="rounded-[20px] bg-white p-4 border ${isRedeemed ? 'border-stone-200/60 opacity-85' : 'border-stone-200/80'} shadow-[0_6px_22px_rgba(28,25,23,0.04)] transition-all">
-            <div class="flex items-start gap-3.5">
-              <div class="h-12 w-12 rounded-2xl bg-cream flex items-center justify-center text-2xl shrink-0 border border-stone-200/50">
-                ${exp.emoji || '💡'}
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] border ${ts.bg} ${ts.text} ${ts.border}">
-                      ${ts.label}
-                    </span>
-                    ${exp.addedByRaquel ? `<span class="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold bg-goldsoft/15 text-[#8A6B37] border border-goldsoft/30">Added by Raquel</span>` : ''}
-                  </div>
-                  ${isRedeemed ? `<span class="text-[11px] font-semibold text-sage flex items-center gap-1">✓ Redeemed</span>` : ''}
-                </div>
-                <h3 class="font-serif text-[18px] font-semibold text-espresso mt-1.5 leading-snug">${escapeHtml(exp.title)}</h3>
-                <p class="text-[13px] text-stonewarm mt-0.5 leading-relaxed">${escapeHtml(exp.subtitle || '')}</p>
-                ${exp.notes ? `<p class="text-[12px] italic text-stonewarm/90 mt-1.5 bg-cream/70 rounded-lg px-2.5 py-1.5">${escapeHtml(exp.notes)}</p>` : ''}
-                ${isRedeemed && entry.date ? `<p class="text-[11px] font-medium text-terracotta mt-2">Booked for ${formatDisplayDate(entry.date)}</p>` : ''}
-              </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center gap-2">
-              ${isRedeemed ? `
-                <button onclick="unredeemPass('${exp.id}')" class="pressable flex-1 rounded-xl bg-cream text-espresso py-2.5 text-[13px] font-semibold min-h-[44px] hover:bg-stone-200/70 transition-colors">
-                  Restore Pass
-                </button>
-              ` : `
-                <button onclick="openSheet('${exp.id}')" class="pressable flex-1 rounded-xl bg-espresso text-alabaster py-2.5 text-[13px] font-semibold min-h-[44px] shadow-sm hover:opacity-95 transition-opacity">
-                  Book / Redeem Pass
-                </button>
-              `}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderPtoList(items, containerId, isBonus = false) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = items.map(item => {
-        const isClaimed = Boolean(state.claimedPto[item.id]);
-        return `
-          <div class="rounded-[20px] bg-white p-4 border ${isClaimed ? 'border-sage/50 ring-1 ring-sage/20' : (item.highlight ? 'border-goldsoft/50' : 'border-stone-200/80')} shadow-[0_6px_22px_rgba(28,25,23,0.04)] transition-all">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                  <span class="rounded-full bg-cream px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-espresso">
-                    ${item.pto}
-                  </span>
-                  <span class="rounded-full ${isBonus ? 'bg-terracotta/10 text-terracotta' : 'bg-sage/12 text-[#4B5E4E]'} px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]">
-                    → ${item.total}
-                  </span>
-                </div>
-                <h4 class="font-serif text-[18px] font-semibold text-espresso leading-snug">${item.dates}</h4>
-                <p class="text-[13px] text-stonewarm mt-1">${item.overlap}</p>
-                <p class="text-[12px] font-medium text-terracotta mt-1.5">Recommended: ${item.tier}</p>
-              </div>
-            </div>
-
-            <button onclick="togglePtoWindow('${item.id}')" class="pressable mt-3.5 w-full min-h-[44px] rounded-xl text-[13px] font-semibold transition-all flex items-center justify-center gap-2 ${
-              isClaimed
-                ? 'bg-sage text-white shadow-sm'
-                : 'bg-cream text-espresso hover:bg-stone-200/70'
-            }">
-              ${isClaimed ? '<span>✓ Window Claimed</span>' : '<span>Claim Window</span>'}
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderRedeemed() {
-      const list = document.getElementById('redeemed-list');
-      const keys = Object.keys(state.redeemed);
-
-      if (keys.length === 0) {
-        list.innerHTML = `
-          <div class="rounded-[22px] bg-white p-8 border border-dashed border-stone-300 text-center">
-            <div class="text-3xl mb-2">✨</div>
-            <h3 class="font-serif text-[18px] font-semibold text-espresso">No passes redeemed yet</h3>
-            <p class="text-[13px] text-stonewarm mt-1.5 leading-relaxed">Tap "Book / Redeem Pass" on any experience to start planning your 2027 dates.</p>
-          </div>
-        `;
-      } else {
-        // Sort newest redeemed first
-        const sorted = keys.sort((a, b) => (state.redeemed[b].redeemedAt || 0) - (state.redeemed[a].redeemedAt || 0));
-        const allExps = getAllExperiences();
-        list.innerHTML = sorted.map(id => {
-          const exp = allExps.find(e => e.id === id);
-          if (!exp) return '';
-          const entry = state.redeemed[id];
-          const ts = getTierStyles(exp.tier);
-          const timestamp = new Date(entry.redeemedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
-          return `
-            <div class="rounded-[20px] bg-white p-4 border border-stone-200/80 shadow-[0_6px_22px_rgba(28,25,23,0.04)]">
-              <div class="flex items-start gap-3.5">
-                <div class="h-11 w-11 rounded-2xl bg-sage/12 text-sage flex items-center justify-center text-xl shrink-0">
-                  ${exp.emoji}
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${ts.bg} ${ts.text}">${ts.label}</span>
-                    <span class="text-[11px] font-semibold text-sage">✓ Enjoyed / Booked</span>
-                  </div>
-                  <h3 class="font-serif text-[17px] font-semibold text-espresso mt-1.5">${exp.title}</h3>
-                  <p class="text-[13px] text-stonewarm">${exp.subtitle}</p>
-                  <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stonewarm">
-                    <span>Redeemed ${timestamp}</span>
-                    ${entry.date ? `<span class="text-terracotta font-semibold">Date: ${formatDisplayDate(entry.date)}</span>` : ''}
-                  </div>
-                  ${entry.note ? `<p class="mt-2 text-[12px] italic text-espresso/80 bg-cream rounded-lg px-3 py-2">"${escapeHtml(entry.note)}"</p>` : ''}
-                </div>
-              </div>
-              <button onclick="unredeemPass('${exp.id}')" class="pressable mt-3 w-full rounded-xl bg-cream text-espresso py-2 text-[12px] font-semibold min-h-[40px]">
-                Move Back to Available Passes
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Claimed PTO summary inside Redeemed tab
-      const ptoSection = document.getElementById('redeemed-pto-section');
-      const ptoList = document.getElementById('redeemed-pto-list');
-      const claimedKeys = Object.keys(state.claimedPto);
-      if (claimedKeys.length > 0) {
-        ptoSection.classList.remove('hidden');
-        const allPto = [...PTO_MAIN, ...PTO_BONUS];
-        ptoList.innerHTML = claimedKeys.map(id => {
-          const item = allPto.find(p => p.id === id);
-          if (!item) return '';
-          return `
-            <div class="rounded-[18px] bg-white p-3.5 border border-sage/35 flex items-center justify-between gap-3">
-              <div>
-                <p class="font-serif text-[15px] font-semibold text-espresso">${item.dates}</p>
-                <p class="text-[12px] text-stonewarm">${item.pto} → ${item.total}</p>
-              </div>
-              <span class="rounded-full bg-sage/12 text-sage px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] shrink-0">Claimed</span>
-            </div>
-          `;
-        }).join('');
-      } else {
-        ptoSection.classList.add('hidden');
-      }
-    }
-
-    function renderAll() {
-      updateHeaderAndHero();
-      renderExperiences();
-      renderPtoList(PTO_MAIN, 'pto-main-list', false);
-      renderPtoList(PTO_BONUS, 'pto-bonus-list', true);
-      renderRedeemed();
-    }
-
-    // =========================================================================
-    // INTERACTIONS & MODAL
-    // =========================================================================
-    function openSheet(passId) {
-      const exp = getAllExperiences().find(e => e.id === passId);
-      if (!exp) return;
-
-      state.selectedPassId = passId;
-      document.getElementById('sheet-tier-badge').textContent = exp.tier;
-      document.getElementById('sheet-title').textContent = `${exp.emoji} ${exp.title}`;
-      document.getElementById('sheet-subtitle').textContent = exp.subtitle;
-      document.getElementById('sheet-date').value = '';
-      document.getElementById('sheet-note').value = '';
-
-      const backdrop = document.getElementById('sheet-backdrop');
-      const panel = document.getElementById('sheet-panel');
-      backdrop.classList.remove('pointer-events-none', 'opacity-0');
-      backdrop.classList.add('opacity-100');
-      panel.classList.remove('translate-y-full');
-    }
-
-    function closeSheet() {
-      const backdrop = document.getElementById('sheet-backdrop');
-      const panel = document.getElementById('sheet-panel');
-      backdrop.classList.add('pointer-events-none', 'opacity-0');
-      backdrop.classList.remove('opacity-100');
-      panel.classList.add('translate-y-full');
-      state.selectedPassId = null;
-    }
-
-    function confirmRedeem() {
-      if (!state.selectedPassId) return;
-      const date = document.getElementById('sheet-date').value;
-      const note = document.getElementById('sheet-note').value.trim();
-
-      state.redeemed[state.selectedPassId] = {
-        redeemedAt: Date.now(),
-        date: date || null,
-        note: note || null,
-      };
-      saveState();
-      closeSheet();
-      renderAll();
-      launchConfetti();
-      showToast('Pass redeemed! Enjoy, Raquel ✨');
-    }
-
-    function unredeemPass(passId) {
-      delete state.redeemed[passId];
-      saveState();
-      renderAll();
-      showToast('Pass restored to your wallet');
-    }
-
-    function togglePtoWindow(ptoId) {
-      if (state.claimedPto[ptoId]) {
-        delete state.claimedPto[ptoId];
-        showToast('PTO window unclaimed');
-      } else {
-        state.claimedPto[ptoId] = { claimedAt: Date.now() };
-        launchConfetti(35);
-        showToast('PTO window claimed!');
-      }
-      saveState();
-      renderAll();
-    }
-
-    // Tab switching
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        state.activeTab = target;
-
-        document.querySelectorAll('.nav-btn').forEach(b => {
-          const isCurrent = b.dataset.tab === target;
-          b.classList.toggle('text-espresso', isCurrent);
-          b.classList.toggle('text-stone-400', !isCurrent);
-          const lbl = b.querySelector('span');
-          if (lbl) {
-            lbl.classList.toggle('font-semibold', isCurrent);
-            lbl.classList.toggle('font-medium', !isCurrent);
-          }
+      // Initialize Firebase App Check (only activates once you add your real site key)
+      if (RECAPTCHA_SITE_KEY && !RECAPTCHA_SITE_KEY.startsWith("YOUR_")) {
+        initializeAppCheck(app, {
+          provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+          isTokenAutoRefreshEnabled: true
         });
+      }
 
-        document.getElementById('tab-passes').classList.toggle('hidden', target !== 'passes');
-        document.getElementById('tab-pto').classList.toggle('hidden', target !== 'pto');
-        document.getElementById('tab-redeemed').classList.toggle('hidden', target !== 'redeemed');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const sharedDocRef = doc(db, "spousePass", "raquelAndJacob2027");
+      const authGate = document.getElementById("auth-gate");
+      const authError = document.getElementById("auth-error");
+      const signInBtn = document.getElementById("google-signin-btn");
 
-    // Filter pills
-    document.querySelectorAll('.filter-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        state.activeFilter = pill.dataset.filter;
-        document.querySelectorAll('.filter-pill').forEach(p => {
-          const active = p.dataset.filter === state.activeFilter;
-          p.className = active
-            ? 'filter-pill pressable shrink-0 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-all bg-espresso text-alabaster shadow-sm'
-            : 'filter-pill pressable shrink-0 rounded-full px-4 py-2.5 text-[13px] font-medium transition-all bg-white text-espresso border border-stone-200';
-        });
-        renderExperiences();
-      });
-    });
+      let unsubscribeSnapshot = null;
 
-    // Sheet listeners
-    document.getElementById('sheet-close').addEventListener('click', closeSheet);
-    document.getElementById('sheet-confirm').addEventListener('click', confirmRedeem);
-    document.getElementById('sheet-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'sheet-backdrop') closeSheet();
-    });
-
-    // =========================================================================
-    // ADD A NEW IDEA SHEET
-    // =========================================================================
-    function openAddIdeaSheet() {
-      document.getElementById('add-idea-form-view').classList.remove('hidden');
-      document.getElementById('add-idea-confirm-view').classList.add('hidden');
-      document.getElementById('add-idea-form').reset();
-      state.newIdeaTier = 'Spouse Pass';
-      updateNewIdeaTierPills();
-
-      const backdrop = document.getElementById('add-sheet-backdrop');
-      const panel = document.getElementById('add-sheet-panel');
-      backdrop.classList.remove('pointer-events-none', 'opacity-0');
-      backdrop.classList.add('opacity-100');
-      panel.classList.remove('translate-y-full');
-    }
-
-    function closeAddIdeaSheet() {
-      const backdrop = document.getElementById('add-sheet-backdrop');
-      const panel = document.getElementById('add-sheet-panel');
-      backdrop.classList.add('pointer-events-none', 'opacity-0');
-      backdrop.classList.remove('opacity-100');
-      panel.classList.add('translate-y-full');
-    }
-
-    function updateNewIdeaTierPills() {
-      document.querySelectorAll('.tier-select-pill').forEach(pill => {
-        const active = pill.dataset.tier === state.newIdeaTier;
-        pill.className = active
-          ? 'tier-select-pill pressable rounded-xl py-2.5 px-2 text-[12px] font-semibold border transition-all bg-espresso text-alabaster border-espresso'
-          : 'tier-select-pill pressable rounded-xl py-2.5 px-2 text-[12px] font-medium border transition-all bg-white text-espresso border-stone-200';
-      });
-    }
-
-    document.getElementById('fab-add-idea').addEventListener('click', openAddIdeaSheet);
-    document.getElementById('add-sheet-close').addEventListener('click', closeAddIdeaSheet);
-    document.getElementById('add-confirm-done').addEventListener('click', closeAddIdeaSheet);
-    document.getElementById('add-sheet-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'add-sheet-backdrop') closeAddIdeaSheet();
-    });
-
-    document.querySelectorAll('.tier-select-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        state.newIdeaTier = pill.dataset.tier;
-        updateNewIdeaTierPills();
-      });
-    });
-
-    document.getElementById('add-idea-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('new-idea-title').value.trim();
-      if (!title) return;
-
-      const details = document.getElementById('new-idea-details').value.trim();
-      const notes = document.getElementById('new-idea-notes').value.trim();
-      const tier = state.newIdeaTier;
-      const createdAt = new Date().toISOString();
-
-      const newIdea = {
-        id: 'custom-' + Date.now(),
-        tier,
-        title,
-        subtitle: details || 'Added to your 2027 wishlist',
-        notes: notes || '',
-        emoji: tier === 'Premier Solo' ? '🌿' : (tier === 'VIP No Kids' ? '🥂' : '✨'),
-        addedByRaquel: true,
-        createdAt,
-      };
-
-      state.customIdeas.push(newIdea);
-      saveState();
-      renderAll();
-
-      // Send to Google Apps Script Webhook if configured
-      let statusMsg = 'Saved to your 2027 grid. Tap below to email Jacob this idea!';
-      const webhookUrl = (state.settings.webhookUrl || '').trim();
-      if (webhookUrl) {
+      // Push local changes to Firestore only when authenticated
+      window.syncSpousePassToCloud = async function(payload) {
+        if (!auth.currentUser) return;
         try {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, tier, details, notes, createdAt }),
-          });
-          statusMsg = 'Saved to your 2027 grid and sent to Google Sheets!';
+          await setDoc(sharedDocRef, payload, { merge: true });
         } catch (err) {
-          statusMsg = 'Saved locally. Tap below to email Jacob directly.';
+          console.warn("Cloud sync write failed:", err);
         }
-      }
+      };
 
-      // Build mailto: link
-      const toEmail = encodeURIComponent((state.settings.email || '').trim());
-      const subject = encodeURIComponent(`New Spouse Pass Idea: ${title}`);
-      const bodyLines = [
-        `Hi Jacob! I just added a new idea to my Spouse Pass:`,
-        ``,
-        `Spot / Experience: ${title}`,
-        `Pass Tier: ${tier}`,
-        details ? `Vibe / Details: ${details}` : null,
-        notes ? `Notes: ${notes}` : null,
-      ].filter(Boolean).join('\n');
-      document.getElementById('email-jacob-link').href = `mailto:${toEmail}?subject=${subject}&body=${encodeURIComponent(bodyLines)}`;
-
-      document.getElementById('add-confirm-status').textContent = statusMsg;
-      document.getElementById('add-confirm-tier').textContent = tier;
-      document.getElementById('add-confirm-title').textContent = title;
-      document.getElementById('add-confirm-details').textContent = details || notes || 'Added by Raquel';
-
-      document.getElementById('add-idea-form-view').classList.add('hidden');
-      document.getElementById('add-idea-confirm-view').classList.remove('hidden');
-      launchConfetti(35);
-      showToast('New idea added ✨');
-    });
-
-    // =========================================================================
-    // SETTINGS SHEET
-    // =========================================================================
-    function openSettingsSheet() {
-      document.getElementById('setting-email').value = state.settings.email || '';
-      document.getElementById('setting-webhook').value = state.settings.webhookUrl || '';
-
-      const backdrop = document.getElementById('settings-sheet-backdrop');
-      const panel = document.getElementById('settings-sheet-panel');
-      backdrop.classList.remove('pointer-events-none', 'opacity-0');
-      backdrop.classList.add('opacity-100');
-      panel.classList.remove('translate-y-full');
-    }
-
-    function closeSettingsSheet() {
-      const backdrop = document.getElementById('settings-sheet-backdrop');
-      const panel = document.getElementById('settings-sheet-panel');
-      backdrop.classList.add('pointer-events-none', 'opacity-0');
-      backdrop.classList.remove('opacity-100');
-      panel.classList.add('translate-y-full');
-    }
-
-    document.getElementById('open-settings-btn').addEventListener('click', openSettingsSheet);
-    document.getElementById('settings-sheet-close').addEventListener('click', closeSettingsSheet);
-    document.getElementById('settings-sheet-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'settings-sheet-backdrop') closeSettingsSheet();
-    });
-
-    document.getElementById('save-settings-btn').addEventListener('click', () => {
-      state.settings.email = document.getElementById('setting-email').value.trim();
-      state.settings.webhookUrl = document.getElementById('setting-webhook').value.trim();
-      saveState();
-      closeSettingsSheet();
-      showToast('Settings saved');
-    });
-
-    // Helpers
-    function formatDisplayDate(iso) {
-      if (!iso) return '';
-      const [y, m, d] = iso.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'translate-y-[-8px]');
-      el.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-[-8px]');
-        el.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
-    }
-
-    // Minimalist Confetti Burst
-    function launchConfetti(count = 55) {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ['#B85D43', '#5E7261', '#C5A065', '#1C1917', '#E6CFA5'];
-      const pieces = Array.from({ length: count }, () => ({
-        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
-        y: canvas.height * 0.55,
-        vx: (Math.random() - 0.5) * 10,
-        vy: -Math.random() * 11 - 4,
-        size: Math.random() * 6 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * 360,
-        vrot: (Math.random() - 0.5) * 12,
-        life: 1,
-      }));
-
-      function frame() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        for (const p of pieces) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.34;
-          p.rot += p.vrot;
-          p.life -= 0.015;
-          if (p.life > 0) {
-            alive = true;
-            ctx.save();
-            ctx.globalAlpha = p.life;
-            ctx.translate(p.x, p.y);
-            ctx.rotate((p.rot * Math.PI) / 180);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-            ctx.restore();
-          }
+      // Google Sign-In handler
+      signInBtn.addEventListener("click", async () => {
+        authError.classList.add("hidden");
+        try {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          authError.textContent = err.message || "Sign-in failed. Please try again.";
+          authError.classList.remove("hidden");
         }
-        if (alive) requestAnimationFrame(frame);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      requestAnimationFrame(frame);
-    }
+      });
 
-    // Boot
-    renderAll();
+      // Gate UI and Firestore listener behind Firebase Auth
+      onAuthStateChanged(auth, (user) => {
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+
+        if (user && user.emailVerified) {
+          authGate.classList.add("hidden");
+          unsubscribeSnapshot = onSnapshot(
+            sharedDocRef,
+            (snapshot) => {
+              if (snapshot.exists() && window.applyCloudState) {
+                window.applyCloudState(snapshot.data());
+              }
+            },
+            (error) => {
+              console.warn("Cloud sync listener error:", error);
+              if (error.code === "permission-denied") {
+                authError.textContent = `${user.email} is not on the approved tester allowlist.`;
+                authError.classList.remove("hidden");
+                authGate.classList.remove("hidden");
+                signOut(auth);
+              }
+            }
+          );
+        } else {
+          authGate.classList.remove("hidden");
+        }
+      });
+    } catch (err) {
+      console.warn("Firebase initialization failed:", err);
+    }
   </script>
 </body>
 </html>
