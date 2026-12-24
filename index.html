@@ -2,24 +2,28 @@
   <!-- Confetti Layer -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Closed-Testing Sign-In Gate (shown until approved Google account signs in) -->
-  <div id="auth-gate" class="fixed inset-0 z-[60] bg-alabaster flex items-center justify-center p-6">
-    <div class="w-full max-w-[380px] rounded-[28px] bg-white p-7 border border-stone-200/80 shadow-[0_20px_50px_rgba(28,25,23,0.08)] text-center">
-      <div class="h-14 w-14 rounded-2xl bg-espresso text-[#E6CFA5] flex items-center justify-center font-serif text-2xl font-semibold mx-auto shadow-sm border border-goldsoft/40">
+  <!-- Closed-Testing Sign-In Gate (self-contained styling so it always looks sharp) -->
+  <div id="auth-gate" style="position:fixed;inset:0;z-index:60;background:radial-gradient(circle at top,#F3ECE2 0%,#FAF8F5 55%,#EFE8DE 100%);display:flex;align-items:center;justify-content:center;padding:24px;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;box-sizing:border-box;">
+    <div style="width:100%;max-width:380px;border-radius:28px;background:#FFFFFF;padding:32px 28px;border:1px solid rgba(28,25,23,0.08);box-shadow:0 24px 60px rgba(28,25,23,0.10);text-align:center;box-sizing:border-box;">
+      <div style="height:56px;width:56px;border-radius:16px;background:#1C1917;color:#E6CFA5;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:600;margin:0 auto;box-shadow:0 8px 20px rgba(28,25,23,0.18);border:1px solid rgba(197,165,114,0.45);">
         R
       </div>
-      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-terracotta mt-4">Private 2027 Access</p>
-      <h2 class="font-serif text-[26px] font-semibold text-espresso mt-1">Spouse Pass</h2>
-      <p class="text-[13px] text-stonewarm mt-2 leading-relaxed">
+      <p style="font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#B85D3B;margin:18px 0 0;">
+        Private 2027 Access
+      </p>
+      <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:28px;font-weight:600;color:#1C1917;margin:6px 0 0;line-height:1.2;">
+        Spouse Pass
+      </h2>
+      <p style="font-size:13.5px;color:#78716C;margin:10px 0 0;line-height:1.55;">
         Sign in with your approved Google account to sync passes and holiday windows in real time.
       </p>
-      <button id="google-signin-btn" type="button" class="pressable mt-6 w-full rounded-2xl bg-espresso text-alabaster py-3.5 px-4 text-[14px] font-semibold shadow-lg shadow-espresso/15 flex items-center justify-center gap-2.5">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <button id="google-signin-btn" type="button" style="margin-top:26px;width:100%;border:none;border-radius:16px;background:#1C1917;color:#FAF8F5;padding:14px 18px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(28,25,23,0.18);transition:transform 0.12s ease,opacity 0.12s ease;">
+        <svg style="width:18px;height:18px;flex-shrink:0;" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
         </svg>
         <span>Continue with Google</span>
       </button>
-      <p id="auth-error" class="hidden mt-3 text-[12px] text-terracotta font-medium"></p>
+      <p id="auth-error" class="hidden" style="margin:14px 0 0;font-size:12px;color:#B85D3B;font-weight:500;"></p>
     </div>
   </div>
 
@@ -28,7 +32,7 @@
   <!-- Firebase Auth + App Check + Firestore Real-Time Cloud Sync -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -42,16 +46,16 @@
       measurementId: "G-04BTHJSXF4"
     };
 
-    // Replace with your reCAPTCHA v3 Site Key from Google reCAPTCHA Admin Console
+    // Fraud Defense (reCAPTCHA Enterprise) Site Key
     const RECAPTCHA_SITE_KEY = "6Le2N1AuAAAAANMurRYMawe8B1NEM3H3ZBgxfvRD";
 
     try {
       const app = initializeApp(firebaseConfig);
 
-      // Initialize Firebase App Check (only activates once you add your real site key)
+      // Initialize Firebase App Check using Fraud Defense (reCAPTCHA Enterprise)
       if (RECAPTCHA_SITE_KEY && !RECAPTCHA_SITE_KEY.startsWith("YOUR_")) {
         initializeAppCheck(app, {
-          provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+          provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
           isTokenAutoRefreshEnabled: true
         });
       }
