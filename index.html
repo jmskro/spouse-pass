@@ -1,4 +1,54 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Spouse Pass" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <title>Spouse Pass — Raquel's 2027 Membership</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --ink: #1C1917;
+      --muted: #78716C;
+      --accent: #B85D3B;
+      --gold: #C5A572;
+      --card: #FFFFFF;
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .safe-top { padding-top: max(14px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F5] text-[#1C1917] min-h-screen antialiased">
+
   <!-- Confetti Layer -->
   <canvas id="confetti-canvas"></canvas>
 
@@ -23,12 +73,559 @@
         </svg>
         <span>Continue with Google</span>
       </button>
-      <p id="auth-error" class="hidden" style="margin:14px 0 0;font-size:12px;color:#B85D3B;font-weight:500;"></p>
+      <p id="auth-error" style="display:none;margin:14px 0 0;font-size:12px;color:#B85D3B;font-weight:500;"></p>
     </div>
   </div>
 
   <!-- Main iOS App Shell -->
-<!-- ... existing code ... -->
+  <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative pb-28">
+
+    <!-- Frosted Glass Header -->
+    <header class="sticky top-0 z-30 safe-top px-5 pb-3 bg-[#FAF8F5]/85 backdrop-blur-xl border-b border-stone-200/70">
+      <div class="flex items-center justify-between pt-2">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">2027 Membership</p>
+          <h1 class="font-serif text-2xl font-semibold text-[#1C1917] leading-tight">Hi, Raquel</h1>
+        </div>
+        <button id="open-settings-btn" aria-label="Settings" class="h-10 w-10 rounded-full bg-white border border-stone-200/80 shadow-sm flex items-center justify-center text-stone-600 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab: Passes -->
+    <main id="tab-passes" class="px-5 pt-4 flex-1">
+      <div class="rounded-2xl bg-[#1C1917] text-[#FAF8F5] p-4 shadow-lg shadow-stone-900/10 mb-5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E6CFA5]">All-Access Member</p>
+          <p class="font-serif text-lg mt-0.5">Available Passes</p>
+        </div>
+        <div class="text-right">
+          <span id="available-count" class="font-serif text-3xl text-[#E6CFA5] font-semibold">0</span>
+          <p class="text-[11px] text-stone-400">ready to book</p>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div id="filter-pills" class="flex gap-2 overflow-x-auto hide-scrollbar pb-3 mb-2">
+        <button data-filter="All" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">All</button>
+        <button data-filter="Spouse Pass" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Spouse Pass</button>
+        <button data-filter="VIP No Kids" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">VIP No Kids</button>
+        <button data-filter="Premier Solo" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Premier Solo</button>
+      </div>
+
+      <div id="passes-grid" class="space-y-3"></div>
+    </main>
+
+    <!-- Tab: Holidays -->
+    <main id="tab-holidays" class="px-5 pt-4 flex-1 hidden">
+      <div class="mb-4">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">2027 Calendar</p>
+        <h2 class="font-serif text-2xl font-semibold text-[#1C1917]">Holiday Windows</h2>
+        <p class="text-xs text-stone-500 mt-1">Tap any window to claim it with Jacob.</p>
+      </div>
+
+      <div class="space-y-3 mb-6" id="holiday-windows-list"></div>
+
+      <h3 class="font-serif text-lg font-semibold text-[#1C1917] mb-3">Bonus School-Break Gaps</h3>
+      <div class="space-y-3" id="holiday-bonus-list"></div>
+    </main>
+
+    <!-- Tab: Redeemed -->
+    <main id="tab-redeemed" class="px-5 pt-4 flex-1 hidden">
+      <div class="mb-4">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">Your History</p>
+        <h2 class="font-serif text-2xl font-semibold text-[#1C1917]">Redeemed Passes</h2>
+      </div>
+      <div id="redeemed-list" class="space-y-3"></div>
+    </main>
+
+    <!-- Floating Add Button -->
+    <button id="open-add-btn" aria-label="Add a New Idea" class="fixed bottom-24 right-5 z-30 h-14 w-14 rounded-full bg-[#B85D3B] text-white shadow-xl shadow-[#B85D3B]/30 flex items-center justify-center active:scale-95 transition">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+    </button>
+
+    <!-- Fixed Bottom Tab Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-xl border-t border-stone-200/80 safe-bottom">
+      <div class="max-w-md mx-auto grid grid-cols-3 pt-2 px-2">
+        <button data-tab="passes" class="nav-btn flex flex-col items-center py-1 text-[#1C1917]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-0.5">Passes</span>
+        </button>
+        <button data-tab="holidays" class="nav-btn flex flex-col items-center py-1 text-stone-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-0.5">Holidays</span>
+        </button>
+        <button data-tab="redeemed" class="nav-btn flex flex-col items-center py-1 text-stone-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-0.5">Redeemed</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Redeem Bottom-Sheet Modal -->
+  <div id="redeem-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl p-6 safe-bottom shadow-2xl">
+      <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
+      <p id="redeem-tier" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B85D3B]"></p>
+      <h3 id="redeem-title" class="font-serif text-2xl font-semibold text-[#1C1917] mt-1"></h3>
+      <p id="redeem-details" class="text-sm text-stone-500 mt-1"></p>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Preferred Date</label>
+          <input id="redeem-date" type="date" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Notes / Requests</label>
+          <textarea id="redeem-note" rows="2" placeholder="Sitter needed, restaurant time, vibe..." class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20"></textarea>
+        </div>
+      </div>
+
+      <button id="confirm-redeem-btn" class="mt-5 w-full rounded-2xl bg-[#1C1917] text-[#FAF8F5] py-3.5 text-sm font-semibold active:scale-[0.98] transition">
+        Book / Redeem Pass
+      </button>
+    </div>
+  </div>
+
+  <!-- Add Idea Bottom-Sheet Modal -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl p-6 safe-bottom shadow-2xl">
+      <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
+
+      <div id="add-form-view">
+        <h3 class="font-serif text-2xl font-semibold text-[#1C1917]">Add a New Idea</h3>
+        <p class="text-xs text-stone-500 mt-1">Saves straight to your live Spouse Pass deck.</p>
+
+        <div class="mt-4 space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-stone-600 block mb-1">Experience Name</label>
+            <input id="idea-title" type="text" placeholder="e.g., Uchiko, Spa Morning..." class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600 block mb-1">Pass Tier</label>
+            <div class="grid grid-cols-3 gap-2" id="idea-tier-pills">
+              <button type="button" data-tier="Spouse Pass" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-[#1C1917] text-white">Spouse Pass</button>
+              <button type="button" data-tier="VIP No Kids" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-600">VIP No Kids</button>
+              <button type="button" data-tier="Premier Solo" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-600">Premier Solo</button>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600 block mb-1">Short Description / Vibe</label>
+            <input id="idea-details" type="text" placeholder="What makes this one special?" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600 block mb-1">Notes</label>
+            <textarea id="idea-notes" rows="2" placeholder="Optional timing, sitter, links..." class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm"></textarea>
+          </div>
+        </div>
+
+        <button id="submit-idea-btn" class="mt-5 w-full rounded-2xl bg-[#B85D3B] text-white py-3.5 text-sm font-semibold active:scale-[0.98] transition">
+          Add to Spouse Pass
+        </button>
+      </div>
+
+      <div id="add-success-view" class="hidden text-center py-4">
+        <div class="h-14 w-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center text-2xl">✓</div>
+        <h3 class="font-serif text-2xl font-semibold text-[#1C1917] mt-3">Added!</h3>
+        <p class="text-sm text-stone-500 mt-1">Your new pass is live and synced.</p>
+        <a id="email-jacob-link" href="#" class="mt-5 block w-full rounded-2xl bg-[#1C1917] text-[#FAF8F5] py-3.5 text-sm font-semibold">
+          Email Jacob This Idea
+        </a>
+        <button id="close-add-success" class="mt-2 w-full py-2.5 text-xs font-semibold text-stone-500">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Bottom-Sheet Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl p-6 safe-bottom shadow-2xl">
+      <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
+      <h3 class="font-serif text-2xl font-semibold text-[#1C1917]">Settings</h3>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Notification Email</label>
+          <input id="setting-email" type="email" placeholder="jacob@example.com" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Google Apps Script Webhook URL (Optional)</label>
+          <input id="setting-webhook" type="url" placeholder="https://script.google.com/macros/s/..." class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+        </div>
+      </div>
+      <button id="save-settings-btn" class="mt-5 w-full rounded-2xl bg-[#1C1917] text-[#FAF8F5] py-3.5 text-sm font-semibold">
+        Save Settings
+      </button>
+    </div>
+  </div>
+
+  <!-- App Logic -->
+  <script>
+    const BASE_PASSES = [
+      { id: 'la-piscina', title: 'La Piscina', tier: 'Spouse Pass', details: 'Shrimp fajitas & rooftop vibes' },
+      { id: 'matts-el-rancho', title: "Matt's El Rancho", tier: 'Spouse Pass', details: 'Family dinner with a frozen margarita' },
+      { id: 'aba', title: 'Aba', tier: 'Spouse Pass', details: 'Use our gift cards on South Congress' },
+      { id: 'driskill', title: 'The Driskill Grill', tier: 'VIP No Kids', details: "Poke Pat Green's eyes out" },
+      { id: 'ski-shores', title: 'Ski Shores', tier: 'Spouse Pass', details: 'Family double date with Sam, Bryan and Sloan' },
+      { id: 'county-line', title: 'County Line on the Lake', tier: 'Spouse Pass', details: 'Church and Beef Ribs' },
+      { id: 'josephine-house', title: 'Josephine House', tier: 'VIP No Kids', details: 'Brunch and a sitter' },
+      { id: 'jeffreys', title: "Jeffrey's", tier: 'VIP No Kids', details: 'Celebrate a big win at HS Interiors' },
+      { id: 'clarks', title: "Clark's", tier: 'VIP No Kids', details: 'Shrimp Toast' },
+      { id: 'matties', title: "Mattie's", tier: 'VIP No Kids', details: 'Brunch with peacocks' },
+      { id: 'santa-monica-proper', title: 'Santa Monica Proper for NYE', tier: 'VIP No Kids', details: 'Spa day or football' },
+      { id: 'donns-depot', title: "Donn's Depot", tier: 'VIP No Kids', details: 'Two steppin lessons with your husband' },
+      { id: 'luties', title: "Lutie's at Commodore Perry", tier: 'VIP No Kids', details: 'Garden cocktails & a sitter' },
+      { id: 'fabrik', title: 'Fabrik', tier: 'VIP No Kids', details: 'Vegan tasting menu night' },
+      { id: 'solo-walk', title: 'Walk by Yourself', tier: 'Premier Solo', details: 'Uninterrupted headphones & fresh air' },
+      { id: 'solo-hobby', title: 'TBD Hobby by Yourself', tier: 'Premier Solo', details: 'Pottery, painting, or crafting' },
+      { id: 'leona', title: 'Leona Botanical Café & Bar', tier: 'Premier Solo', details: 'Solo coffee + zero-guilt afternoon' }
+    ];
+
+    const HOLIDAY_WINDOWS = [
+      { id: 'jan-19', dates: 'Jan 19–22', off: '9 days off', note: 'MLK Day (Mon, Jan 18)', tier: 'VIP No Kids' },
+      { id: 'feb-16', dates: 'Feb 16–19', off: '9 days off', note: "Presidents' Day (Mon, Feb 15)", tier: 'VIP No Kids' },
+      { id: 'jun-1', dates: 'Jun 1–4', off: '9 days off', note: 'Last Day May 27 · Memorial Day May 31', tier: 'Family Holiday' },
+      { id: 'jun-14', dates: 'Jun 14–17', off: '9 days off', note: 'Juneteenth (Mon, Jun 21)', tier: 'Family Holiday' },
+      { id: 'jul-6', dates: 'Jul 6–9', off: '9 days off', note: 'Summer Break / July 4th Week', tier: 'Family Holiday' },
+      { id: 'sep-7', dates: 'Sep 7–10', off: '9 days off', note: 'Labor Day Week', tier: 'VIP No Kids' },
+      { id: 'nov-22', dates: 'Nov 22–24, 26', off: '9 days off', note: 'Thanksgiving Break', tier: 'Family Holiday' },
+      { id: 'dec-27', dates: 'Dec 27–30', off: '10 days off', note: 'Winter Break · Santa Monica Proper NYE', tier: 'Family Holiday' }
+    ];
+
+    const HOLIDAY_BONUS = [
+      { id: 'good-friday', dates: 'Good Friday (Mar 26)', off: '4-day weekend', note: 'Take Thu Mar 25 or Mon Mar 29', tier: 'Family Holiday' },
+      { id: 'pled-day', dates: "PLED Day + Raquel's Bday", off: '4-day weekend', note: 'Off Fri Apr 30 · Take Mon May 3', tier: 'VIP No Kids' },
+      { id: 'juneteenth-gap', dates: 'Juneteenth (Jun 21)', off: '9 days off', note: 'Take Tue–Fri, Jun 22–25', tier: 'Family Holiday' }
+    ];
+
+    const STORAGE_KEY = 'spousePassState_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    state.redeemed = state.redeemed || {};
+    state.claimedHolidays = state.claimedHolidays || {};
+    state.customPasses = state.customPasses || [];
+    state.settings = state.settings || { email: '', webhook: '' };
+
+    let activeFilter = 'All';
+    let selectedPass = null;
+    let selectedIdeaTier = 'Spouse Pass';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (window.syncSpousePassToCloud) {
+        window.syncSpousePassToCloud(state);
+      }
+    }
+
+    window.applyCloudState = function(cloudData) {
+      if (!cloudData) return;
+      state.redeemed = cloudData.redeemed || {};
+      state.claimedHolidays = cloudData.claimedHolidays || {};
+      state.customPasses = cloudData.customPasses || [];
+      if (cloudData.settings) state.settings = cloudData.settings;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    };
+
+    function allPasses() {
+      return [...state.customPasses, ...BASE_PASSES];
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#B85D3B', '#C5A572', '#1C1917', '#E6CFA5'];
+      const pieces = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        if (++frames < 65) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function renderPasses() {
+      const grid = document.getElementById('passes-grid');
+      const passes = allPasses();
+      const available = passes.filter(p => !state.redeemed[p.id]);
+      document.getElementById('available-count').textContent = available.length;
+
+      const filtered = activeFilter === 'All'
+        ? available
+        : available.filter(p => p.tier === activeFilter);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="rounded-2xl bg-white p-8 text-center border border-stone-200/70 text-sm text-stone-400">All passes in this category are redeemed!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <button data-id="${p.id}" class="pass-card w-full text-left rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm active:scale-[0.98] transition flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${p.tier}</span>
+              ${p.custom ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium">Added by Raquel</span>` : ''}
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-[#1C1917] mt-1">${p.title}</h3>
+            <p class="text-xs text-stone-500 mt-0.5">${p.details}</p>
+          </div>
+          <span class="shrink-0 mt-1 text-xs font-semibold px-3 py-1.5 rounded-full bg-[#FAF8F5] text-[#1C1917] border border-stone-200">Book</span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.pass-card').forEach(btn => {
+        btn.addEventListener('click', () => openRedeemModal(btn.dataset.id));
+      });
+    }
+
+    function renderHolidays() {
+      const renderList = (elId, items) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = items.map(w => {
+          const claimed = !!state.claimedHolidays[w.id];
+          return `
+            <div class="rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${w.tier} · ${w.off}</p>
+                <h4 class="font-serif text-lg font-semibold text-[#1C1917] mt-0.5">${w.dates}</h4>
+                <p class="text-xs text-stone-500 mt-0.5">${w.note}</p>
+              </div>
+              <button data-hid="${w.id}" class="claim-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${claimed ? 'bg-emerald-600 text-white' : 'bg-[#1C1917] text-[#FAF8F5]'}">
+                ${claimed ? 'Claimed ✓' : 'Claim'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('.claim-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.hid;
+            if (state.claimedHolidays[id]) delete state.claimedHolidays[id];
+            else {
+              state.claimedHolidays[id] = new Date().toISOString();
+              launchConfetti();
+            }
+            saveState();
+            renderHolidays();
+          });
+        });
+      };
+
+      renderList('holiday-windows-list', HOLIDAY_WINDOWS);
+      renderList('holiday-bonus-list', HOLIDAY_BONUS);
+    }
+
+    function renderRedeemed() {
+      const el = document.getElementById('redeemed-list');
+      const items = allPasses().filter(p => state.redeemed[p.id]);
+      if (!items.length) {
+        el.innerHTML = `<div class="rounded-2xl bg-white p-8 text-center border border-stone-200/70 text-sm text-stone-400">No redeemed passes yet. Pick something fun!</div>`;
+        return;
+      }
+      el.innerHTML = items.map(p => {
+        const info = state.redeemed[p.id];
+        return `
+          <div class="rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700">Redeemed · ${info.date || 'TBD'}</p>
+                <h3 class="font-serif text-lg font-semibold text-[#1C1917] mt-0.5">${p.title}</h3>
+                ${info.note ? `<p class="text-xs text-stone-500 mt-1">${info.note}</p>` : ''}
+              </div>
+              <button data-rid="${p.id}" class="restore-btn text-xs font-semibold text-stone-500 underline shrink-0">Restore</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.querySelectorAll('.restore-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          delete state.redeemed[btn.dataset.rid];
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderPasses();
+      renderHolidays();
+      renderRedeemed();
+    }
+
+    function openRedeemModal(id) {
+      selectedPass = allPasses().find(p => p.id === id);
+      if (!selectedPass) return;
+      document.getElementById('redeem-tier').textContent = selectedPass.tier;
+      document.getElementById('redeem-title').textContent = selectedPass.title;
+      document.getElementById('redeem-details').textContent = selectedPass.details;
+      document.getElementById('redeem-date').value = '';
+      document.getElementById('redeem-note').value = '';
+      document.getElementById('redeem-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirm-redeem-btn').addEventListener('click', () => {
+      if (!selectedPass) return;
+      state.redeemed[selectedPass.id] = {
+        date: document.getElementById('redeem-date').value,
+        note: document.getElementById('redeem-note').value.trim(),
+        at: new Date().toISOString()
+      };
+      saveState();
+      document.getElementById('redeem-modal').classList.add('hidden');
+      launchConfetti();
+      renderAll();
+    });
+
+    // Tab switching
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        ['passes', 'holidays', 'redeemed'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('text-[#1C1917]', b.dataset.tab === target);
+          b.classList.toggle('text-stone-400', b.dataset.tab !== target);
+        });
+      });
+    });
+
+    // Filter pills
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeFilter = pill.dataset.filter;
+        document.querySelectorAll('.filter-pill').forEach(p => {
+          const active = p.dataset.filter === activeFilter;
+          p.classList.toggle('bg-[#1C1917]', active);
+          p.classList.toggle('text-white', active);
+          p.classList.toggle('bg-white', !active);
+          p.classList.toggle('text-stone-600', !active);
+        });
+        renderPasses();
+      });
+    });
+
+    // Add Idea modal
+    document.getElementById('open-add-btn').addEventListener('click', () => {
+      document.getElementById('add-form-view').classList.remove('hidden');
+      document.getElementById('add-success-view').classList.add('hidden');
+      document.getElementById('idea-title').value = '';
+      document.getElementById('idea-details').value = '';
+      document.getElementById('idea-notes').value = '';
+      document.getElementById('add-modal').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.tier-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedIdeaTier = btn.dataset.tier;
+        document.querySelectorAll('.tier-pill').forEach(b => {
+          const active = b.dataset.tier === selectedIdeaTier;
+          b.classList.toggle('bg-[#1C1917]', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-stone-100', !active);
+          b.classList.toggle('text-stone-600', !active);
+        });
+      });
+    });
+
+    document.getElementById('submit-idea-btn').addEventListener('click', async () => {
+      const title = document.getElementById('idea-title').value.trim();
+      const details = document.getElementById('idea-details').value.trim();
+      const notes = document.getElementById('idea-notes').value.trim();
+      if (!title) return;
+
+      const idea = {
+        id: 'custom-' + Date.now(),
+        title,
+        tier: selectedIdeaTier,
+        details: details || 'New idea added by Raquel',
+        notes,
+        custom: true,
+        createdAt: new Date().toISOString()
+      };
+      state.customPasses.unshift(idea);
+      saveState();
+      renderAll();
+
+      if (state.settings.webhook) {
+        try {
+          fetch(state.settings.webhook, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(idea)
+          });
+        } catch (e) {}
+      }
+
+      const to = encodeURIComponent(state.settings.email || '');
+      const subject = encodeURIComponent(`New Spouse Pass Idea: ${title}`);
+      const body = encodeURIComponent(`Tier: ${selectedIdeaTier}\nDetails: ${idea.details}\nNotes: ${notes}`);
+      document.getElementById('email-jacob-link').href = `mailto:${to}?subject=${subject}&body=${body}`;
+
+      document.getElementById('add-form-view').classList.add('hidden');
+      document.getElementById('add-success-view').classList.remove('hidden');
+      launchConfetti();
+    });
+
+    document.getElementById('close-add-success').addEventListener('click', () => {
+      document.getElementById('add-modal').classList.add('hidden');
+    });
+
+    // Settings modal
+    document.getElementById('open-settings-btn').addEventListener('click', () => {
+      document.getElementById('setting-email').value = state.settings.email || '';
+      document.getElementById('setting-webhook').value = state.settings.webhook || '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('save-settings-btn').addEventListener('click', () => {
+      state.settings.email = document.getElementById('setting-email').value.trim();
+      state.settings.webhook = document.getElementById('setting-webhook').value.trim();
+      saveState();
+      document.getElementById('settings-modal').classList.add('hidden');
+    });
+
+    // Backdrop close
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', () => {
+        bd.parentElement.classList.add('hidden');
+      });
+    });
+
+    renderAll();
+  </script>
+
   <!-- Firebase Auth + App Check + Firestore Real-Time Cloud Sync -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -46,13 +643,11 @@
       measurementId: "G-04BTHJSXF4"
     };
 
-    // Fraud Defense (reCAPTCHA Enterprise) Site Key
     const RECAPTCHA_SITE_KEY = "6Le2N1AuAAAAANMurRYMawe8B1NEM3H3ZBgxfvRD";
 
     try {
       const app = initializeApp(firebaseConfig);
 
-      // Initialize Firebase App Check using Fraud Defense (reCAPTCHA Enterprise)
       if (RECAPTCHA_SITE_KEY && !RECAPTCHA_SITE_KEY.startsWith("YOUR_")) {
         initializeAppCheck(app, {
           provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
@@ -69,7 +664,6 @@
 
       let unsubscribeSnapshot = null;
 
-      // Push local changes to Firestore only when authenticated
       window.syncSpousePassToCloud = async function(payload) {
         if (!auth.currentUser) return;
         try {
@@ -79,7 +673,6 @@
         }
       };
 
-      // Google Sign-In handler
       signInBtn.addEventListener("click", async () => {
         authError.style.display = "none";
         try {
@@ -92,7 +685,6 @@
         }
       });
 
-      // Gate UI and Firestore listener behind Firebase Auth
       onAuthStateChanged(auth, (user) => {
         if (unsubscribeSnapshot) {
           unsubscribeSnapshot();
