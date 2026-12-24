@@ -81,13 +81,14 @@
 
       // Google Sign-In handler
       signInBtn.addEventListener("click", async () => {
-        authError.classList.add("hidden");
+        authError.style.display = "none";
         try {
           const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
           await signInWithPopup(auth, provider);
         } catch (err) {
           authError.textContent = err.message || "Sign-in failed. Please try again.";
-          authError.classList.remove("hidden");
+          authError.style.display = "block";
         }
       });
 
@@ -99,7 +100,7 @@
         }
 
         if (user && user.emailVerified) {
-          authGate.classList.add("hidden");
+          authGate.style.display = "none";
           unsubscribeSnapshot = onSnapshot(
             sharedDocRef,
             (snapshot) => {
@@ -111,14 +112,14 @@
               console.warn("Cloud sync listener error:", error);
               if (error.code === "permission-denied") {
                 authError.textContent = `${user.email} is not on the approved tester allowlist.`;
-                authError.classList.remove("hidden");
-                authGate.classList.remove("hidden");
+                authError.style.display = "block";
+                authGate.style.display = "flex";
                 signOut(auth);
               }
             }
           );
         } else {
-          authGate.classList.remove("hidden");
+          authGate.style.display = "flex";
         }
       });
     } catch (err) {
