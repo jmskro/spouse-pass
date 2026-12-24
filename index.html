@@ -52,7 +52,7 @@
   <!-- Confetti Layer -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Closed-Testing Sign-In Gate (self-contained styling so it always looks sharp) -->
+  <!-- Closed-Testing Sign-In Gate -->
   <div id="auth-gate" style="position:fixed;inset:0;z-index:60;background:radial-gradient(circle at top,#F3ECE2 0%,#FAF8F5 55%,#EFE8DE 100%);display:flex;align-items:center;justify-content:center;padding:24px;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;box-sizing:border-box;">
     <div style="width:100%;max-width:380px;border-radius:28px;background:#FFFFFF;padding:32px 28px;border:1px solid rgba(28,25,23,0.08);box-shadow:0 24px 60px rgba(28,25,23,0.10);text-align:center;box-sizing:border-box;">
       <div style="height:56px;width:56px;border-radius:16px;background:#1C1917;color:#E6CFA5;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:600;margin:0 auto;box-shadow:0 8px 20px rgba(28,25,23,0.18);border:1px solid rgba(197,165,114,0.45);">
@@ -85,7 +85,7 @@
       <div class="flex items-center justify-between pt-2">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">2027 Membership</p>
-          <h1 class="font-serif text-2xl font-semibold text-[#1C1917] leading-tight">Hi, Raquel</h1>
+          <h1 id="user-greeting" class="font-serif text-2xl font-semibold text-[#1C1917] leading-tight">Welcome</h1>
         </div>
         <button id="open-settings-btn" aria-label="Settings" class="h-10 w-10 rounded-full bg-white border border-stone-200/80 shadow-sm flex items-center justify-center text-stone-600 active:scale-95 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -125,7 +125,7 @@
       <div class="mb-4">
         <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">2027 Calendar</p>
         <h2 class="font-serif text-2xl font-semibold text-[#1C1917]">Holiday Windows</h2>
-        <p class="text-xs text-stone-500 mt-1">Tap any window to claim it with Jacob.</p>
+        <p class="text-xs text-stone-500 mt-1">Tap Claim to pick your exact date range together.</p>
       </div>
 
       <div class="space-y-3 mb-6" id="holiday-windows-list"></div>
@@ -144,7 +144,7 @@
     </main>
 
     <!-- Floating Add Button -->
-    <button id="open-add-btn" aria-label="Add a New Idea" class="fixed bottom-24 right-5 z-30 h-14 w-14 rounded-full bg-[#B85D3B] text-white shadow-xl shadow-[#B85D3B]/30 flex items-center justify-center active:scale-95 transition">
+    <button id="open-add-btn" aria-label="Add a New Pass or Holiday" class="fixed bottom-24 right-5 z-30 h-14 w-14 rounded-full bg-[#B85D3B] text-white shadow-xl shadow-[#B85D3B]/30 flex items-center justify-center active:scale-95 transition">
       <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
       </svg>
@@ -175,7 +175,7 @@
     </nav>
   </div>
 
-  <!-- Redeem Bottom-Sheet Modal -->
+  <!-- Redeem 1-Day Pass Bottom-Sheet Modal -->
   <div id="redeem-modal" class="fixed inset-0 z-50 hidden">
     <div class="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
     <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl p-6 safe-bottom shadow-2xl">
@@ -186,7 +186,7 @@
 
       <div class="mt-4 space-y-3">
         <div>
-          <label class="text-xs font-semibold text-stone-600 block mb-1">Preferred Date</label>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Date (1-day pass)</label>
           <input id="redeem-date" type="date" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20" />
         </div>
         <div>
@@ -201,7 +201,43 @@
     </div>
   </div>
 
-  <!-- Add Idea Bottom-Sheet Modal -->
+  <!-- Claim / Adjust Holiday Date Range Bottom-Sheet Modal -->
+  <div id="holiday-claim-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl p-6 safe-bottom shadow-2xl">
+      <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
+      <p id="hclaim-tier" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B85D3B]"></p>
+      <h3 id="hclaim-title" class="font-serif text-2xl font-semibold text-[#1C1917] mt-1"></h3>
+      <p id="hclaim-note" class="text-sm text-stone-500 mt-1"></p>
+
+      <div class="mt-4 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-stone-600 block mb-1">Start Date</label>
+            <input id="hclaim-start" type="date" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600 block mb-1">End Date</label>
+            <input id="hclaim-end" type="date" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20" />
+          </div>
+        </div>
+        <p id="hclaim-duration" class="text-xs font-semibold text-emerald-700"></p>
+        <div>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Trip Notes / PTO Plan</label>
+          <textarea id="hclaim-user-note" rows="2" placeholder="Flights, sitter, how many PTO days..." class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20"></textarea>
+        </div>
+      </div>
+
+      <button id="confirm-hclaim-btn" class="mt-5 w-full rounded-2xl bg-[#1C1917] text-[#FAF8F5] py-3.5 text-sm font-semibold active:scale-[0.98] transition">
+        Save Holiday Dates
+      </button>
+      <button id="unclaim-holiday-btn" class="hidden mt-2 w-full py-2.5 text-xs font-semibold text-[#B85D3B]">
+        Remove Claim
+      </button>
+    </div>
+  </div>
+
+  <!-- Add Idea (Pass or Holiday) Bottom-Sheet Modal -->
   <div id="add-modal" class="fixed inset-0 z-50 hidden">
     <div class="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
     <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl p-6 safe-bottom shadow-2xl">
@@ -209,21 +245,40 @@
 
       <div id="add-form-view">
         <h3 class="font-serif text-2xl font-semibold text-[#1C1917]">Add a New Idea</h3>
-        <p class="text-xs text-stone-500 mt-1">Saves straight to your live Spouse Pass deck.</p>
+        <p class="text-xs text-stone-500 mt-1">Passes are 1-day. Holidays can be 1+ days in a range.</p>
+
+        <!-- Type Toggle -->
+        <div class="grid grid-cols-2 gap-2 mt-4 p-1 bg-stone-100 rounded-xl" id="idea-type-toggle">
+          <button type="button" data-type="pass" class="type-pill py-2 rounded-lg text-xs font-semibold bg-white text-[#1C1917] shadow-sm transition">Pass (1-day)</button>
+          <button type="button" data-type="holiday" class="type-pill py-2 rounded-lg text-xs font-semibold text-stone-500 transition">Holiday (1+ days)</button>
+        </div>
 
         <div class="mt-4 space-y-3">
           <div>
-            <label class="text-xs font-semibold text-stone-600 block mb-1">Experience Name</label>
-            <input id="idea-title" type="text" placeholder="e.g., Uchiko, Spa Morning..." class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+            <label class="text-xs font-semibold text-stone-600 block mb-1">Name</label>
+            <input id="idea-title" type="text" placeholder="e.g., Uchiko, Cabo Long Weekend..." class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="text-xs font-semibold text-stone-600 block mb-1">Pass Tier</label>
+            <label class="text-xs font-semibold text-stone-600 block mb-1">Tier</label>
             <div class="grid grid-cols-3 gap-2" id="idea-tier-pills">
               <button type="button" data-tier="Spouse Pass" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-[#1C1917] text-white">Spouse Pass</button>
               <button type="button" data-tier="VIP No Kids" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-600">VIP No Kids</button>
               <button type="button" data-tier="Premier Solo" class="tier-pill py-2 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-600">Premier Solo</button>
             </div>
           </div>
+
+          <!-- Optional Date Range for Holidays -->
+          <div id="idea-holiday-dates" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-stone-600 block mb-1">Start Date</label>
+              <input id="idea-start" type="date" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-stone-600 block mb-1">End Date</label>
+              <input id="idea-end" type="date" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+
           <div>
             <label class="text-xs font-semibold text-stone-600 block mb-1">Short Description / Vibe</label>
             <input id="idea-details" type="text" placeholder="What makes this one special?" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
@@ -242,7 +297,7 @@
       <div id="add-success-view" class="hidden text-center py-4">
         <div class="h-14 w-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center text-2xl">✓</div>
         <h3 class="font-serif text-2xl font-semibold text-[#1C1917] mt-3">Added!</h3>
-        <p class="text-sm text-stone-500 mt-1">Your new pass is live and synced.</p>
+        <p class="text-sm text-stone-500 mt-1">Your new item is live and synced.</p>
         <a id="email-jacob-link" href="#" class="mt-5 block w-full rounded-2xl bg-[#1C1917] text-[#FAF8F5] py-3.5 text-sm font-semibold">
           Email Jacob This Idea
         </a>
@@ -260,7 +315,7 @@
       <div class="mt-4 space-y-3">
         <div>
           <label class="text-xs font-semibold text-stone-600 block mb-1">Notification Email</label>
-          <input id="setting-email" type="email" placeholder="jacob@example.com" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
+          <input id="setting-email" type="email" placeholder="jmskro@gmail.com" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" />
         </div>
         <div>
           <label class="text-xs font-semibold text-stone-600 block mb-1">Google Apps Script Webhook URL (Optional)</label>
@@ -296,20 +351,20 @@
     ];
 
     const HOLIDAY_WINDOWS = [
-      { id: 'jan-19', dates: 'Jan 19–22', off: '9 days off', note: 'MLK Day (Mon, Jan 18)', tier: 'VIP No Kids' },
-      { id: 'feb-16', dates: 'Feb 16–19', off: '9 days off', note: "Presidents' Day (Mon, Feb 15)", tier: 'VIP No Kids' },
-      { id: 'jun-1', dates: 'Jun 1–4', off: '9 days off', note: 'Last Day May 27 · Memorial Day May 31', tier: 'Family Holiday' },
-      { id: 'jun-14', dates: 'Jun 14–17', off: '9 days off', note: 'Juneteenth (Mon, Jun 21)', tier: 'Family Holiday' },
-      { id: 'jul-6', dates: 'Jul 6–9', off: '9 days off', note: 'Summer Break / July 4th Week', tier: 'Family Holiday' },
-      { id: 'sep-7', dates: 'Sep 7–10', off: '9 days off', note: 'Labor Day Week', tier: 'VIP No Kids' },
-      { id: 'nov-22', dates: 'Nov 22–24, 26', off: '9 days off', note: 'Thanksgiving Break', tier: 'Family Holiday' },
-      { id: 'dec-27', dates: 'Dec 27–30', off: '10 days off', note: 'Winter Break · Santa Monica Proper NYE', tier: 'Family Holiday' }
+      { id: 'jan-19', dates: 'MLK Day Weekend', off: '3+ days off', note: 'MLK Day (Mon, Jan 18)', tier: 'VIP No Kids', defaultStart: '2027-01-16', defaultEnd: '2027-01-18' },
+      { id: 'feb-16', dates: "Presidents' Day Weekend", off: '3+ days off', note: "Presidents' Day (Mon, Feb 15)", tier: 'VIP No Kids', defaultStart: '2027-02-13', defaultEnd: '2027-02-15' },
+      { id: 'jun-1', dates: 'Memorial Day / Last Day', off: '4+ days off', note: 'Last Day May 27 · Memorial Day May 31', tier: 'Family Holiday', defaultStart: '2027-05-28', defaultEnd: '2027-05-31' },
+      { id: 'jun-14', dates: 'Early June Break', off: '3+ days off', note: 'Near Juneteenth (Mon, Jun 21)', tier: 'Family Holiday', defaultStart: '2027-06-18', defaultEnd: '2027-06-21' },
+      { id: 'jul-6', dates: 'July 4th Week', off: '3+ days off', note: 'Summer Break / Independence Day', tier: 'Family Holiday', defaultStart: '2027-07-02', defaultEnd: '2027-07-05' },
+      { id: 'sep-7', dates: 'Labor Day Weekend', off: '3+ days off', note: 'Early fall escape', tier: 'VIP No Kids', defaultStart: '2027-09-04', defaultEnd: '2027-09-06' },
+      { id: 'nov-22', dates: 'Thanksgiving Week', off: '4+ days off', note: 'Thanksgiving Break', tier: 'Family Holiday', defaultStart: '2027-11-24', defaultEnd: '2027-11-28' },
+      { id: 'dec-27', dates: 'Winter Break / NYE', off: '4+ days off', note: 'Santa Monica Proper NYE', tier: 'Family Holiday', defaultStart: '2027-12-27', defaultEnd: '2027-12-31' }
     ];
 
     const HOLIDAY_BONUS = [
-      { id: 'good-friday', dates: 'Good Friday (Mar 26)', off: '4-day weekend', note: 'Take Thu Mar 25 or Mon Mar 29', tier: 'Family Holiday' },
-      { id: 'pled-day', dates: "PLED Day + Raquel's Bday", off: '4-day weekend', note: 'Off Fri Apr 30 · Take Mon May 3', tier: 'VIP No Kids' },
-      { id: 'juneteenth-gap', dates: 'Juneteenth (Jun 21)', off: '9 days off', note: 'Take Tue–Fri, Jun 22–25', tier: 'Family Holiday' }
+      { id: 'good-friday', dates: 'Good Friday (Mar 26)', off: '3+ days off', note: 'Add Thu Mar 25 or Mon Mar 29', tier: 'Family Holiday', defaultStart: '2027-03-26', defaultEnd: '2027-03-28' },
+      { id: 'pled-day', dates: "PLED Day + Raquel's Bday", off: '3+ days off', note: 'Off Fri Apr 30 · Add Mon May 3', tier: 'VIP No Kids', defaultStart: '2027-04-30', defaultEnd: '2027-05-03' },
+      { id: 'juneteenth-gap', dates: 'Juneteenth (Jun 21)', off: '3+ days off', note: 'Stretch into summer break', tier: 'Family Holiday', defaultStart: '2027-06-19', defaultEnd: '2027-06-21' }
     ];
 
     const STORAGE_KEY = 'spousePassState_v1';
@@ -317,10 +372,13 @@
     state.redeemed = state.redeemed || {};
     state.claimedHolidays = state.claimedHolidays || {};
     state.customPasses = state.customPasses || [];
-    state.settings = state.settings || { email: '', webhook: '' };
+    state.customHolidays = state.customHolidays || [];
+    state.settings = state.settings || { email: 'jmskro@gmail.com', webhook: '' };
 
     let activeFilter = 'All';
     let selectedPass = null;
+    let selectedHoliday = null;
+    let selectedIdeaType = 'pass';
     let selectedIdeaTier = 'Spouse Pass';
 
     function saveState() {
@@ -335,6 +393,7 @@
       state.redeemed = cloudData.redeemed || {};
       state.claimedHolidays = cloudData.claimedHolidays || {};
       state.customPasses = cloudData.customPasses || [];
+      state.customHolidays = cloudData.customHolidays || [];
       if (cloudData.settings) state.settings = cloudData.settings;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
@@ -342,6 +401,24 @@
 
     function allPasses() {
       return [...state.customPasses, ...BASE_PASSES];
+    }
+
+    function allHolidays() {
+      return [...state.customHolidays, ...HOLIDAY_WINDOWS, ...HOLIDAY_BONUS];
+    }
+
+    function countDaysInclusive(startStr, endStr) {
+      if (!startStr || !endStr) return 0;
+      const s = new Date(startStr + 'T00:00:00');
+      const e = new Date(endStr + 'T00:00:00');
+      const diff = Math.round((e - s) / 86400000) + 1;
+      return diff > 0 ? diff : 0;
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
 
     function launchConfetti() {
@@ -393,7 +470,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${p.tier}</span>
-              ${p.custom ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium">Added by Raquel</span>` : ''}
+              ${p.custom ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium">Added</span>` : ''}
             </div>
             <h3 class="font-serif text-lg font-semibold text-[#1C1917] mt-1">${p.title}</h3>
             <p class="text-xs text-stone-500 mt-0.5">${p.details}</p>
@@ -411,38 +488,99 @@
       const renderList = (elId, items) => {
         const el = document.getElementById(elId);
         el.innerHTML = items.map(w => {
-          const claimed = !!state.claimedHolidays[w.id];
+          const claim = state.claimedHolidays[w.id];
+          const isClaimed = !!claim;
+          const claimObj = (claim && typeof claim === 'object') ? claim : null;
+          const daysCount = claimObj ? countDaysInclusive(claimObj.start, claimObj.end) : 0;
+          const rangeLabel = claimObj && claimObj.start && claimObj.end
+            ? `${formatShortDate(claimObj.start)} – ${formatShortDate(claimObj.end)} (${daysCount} ${daysCount === 1 ? 'day' : 'days'})`
+            : '';
+
           return `
             <div class="rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm flex items-center justify-between gap-3">
-              <div>
-                <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${w.tier} · ${w.off}</p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${w.tier} · ${isClaimed && daysCount ? `${daysCount} days` : w.off}</p>
+                  ${w.custom ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium">Added</span>` : ''}
+                </div>
                 <h4 class="font-serif text-lg font-semibold text-[#1C1917] mt-0.5">${w.dates}</h4>
                 <p class="text-xs text-stone-500 mt-0.5">${w.note}</p>
+                ${rangeLabel ? `<p class="text-xs font-semibold text-emerald-700 mt-1">📅 ${rangeLabel}</p>` : ''}
+                ${claimObj && claimObj.note ? `<p class="text-xs text-stone-400 mt-0.5 italic">"${claimObj.note}"</p>` : ''}
               </div>
-              <button data-hid="${w.id}" class="claim-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${claimed ? 'bg-emerald-600 text-white' : 'bg-[#1C1917] text-[#FAF8F5]'}">
-                ${claimed ? 'Claimed ✓' : 'Claim'}
+              <button data-hid="${w.id}" class="claim-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${isClaimed ? 'bg-emerald-600 text-white' : 'bg-[#1C1917] text-[#FAF8F5]'}">
+                ${isClaimed ? 'Edit Dates' : 'Claim'}
               </button>
             </div>
           `;
         }).join('');
 
         el.querySelectorAll('.claim-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.hid;
-            if (state.claimedHolidays[id]) delete state.claimedHolidays[id];
-            else {
-              state.claimedHolidays[id] = new Date().toISOString();
-              launchConfetti();
-            }
-            saveState();
-            renderHolidays();
-          });
+          btn.addEventListener('click', () => openHolidayClaimModal(btn.dataset.hid));
         });
       };
 
-      renderList('holiday-windows-list', HOLIDAY_WINDOWS);
+      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS]);
       renderList('holiday-bonus-list', HOLIDAY_BONUS);
     }
+
+    function openHolidayClaimModal(id) {
+      selectedHoliday = allHolidays().find(h => h.id === id);
+      if (!selectedHoliday) return;
+      const existing = state.claimedHolidays[id];
+      const existingObj = (existing && typeof existing === 'object') ? existing : null;
+
+      document.getElementById('hclaim-tier').textContent = `${selectedHoliday.tier} · ${selectedHoliday.off}`;
+      document.getElementById('hclaim-title').textContent = selectedHoliday.dates;
+      document.getElementById('hclaim-note').textContent = selectedHoliday.note;
+
+      document.getElementById('hclaim-start').value = (existingObj && existingObj.start) || selectedHoliday.defaultStart || '';
+      document.getElementById('hclaim-end').value = (existingObj && existingObj.end) || selectedHoliday.defaultEnd || '';
+      document.getElementById('hclaim-user-note').value = (existingObj && existingObj.note) || '';
+
+      document.getElementById('unclaim-holiday-btn').classList.toggle('hidden', !existing);
+      updateHolidayDurationPreview();
+      document.getElementById('holiday-claim-modal').classList.remove('hidden');
+    }
+
+    function updateHolidayDurationPreview() {
+      const s = document.getElementById('hclaim-start').value;
+      const e = document.getElementById('hclaim-end').value;
+      const el = document.getElementById('hclaim-duration');
+      const days = countDaysInclusive(s, e);
+      if (days > 0) el.textContent = `${days} ${days === 1 ? 'day' : 'days'} selected`;
+      else if (s && e) el.textContent = 'End date must be on or after start date';
+      else el.textContent = '';
+    }
+
+    document.getElementById('hclaim-start').addEventListener('change', updateHolidayDurationPreview);
+    document.getElementById('hclaim-end').addEventListener('change', updateHolidayDurationPreview);
+
+    document.getElementById('confirm-hclaim-btn').addEventListener('click', () => {
+      if (!selectedHoliday) return;
+      const start = document.getElementById('hclaim-start').value;
+      const end = document.getElementById('hclaim-end').value;
+      const note = document.getElementById('hclaim-user-note').value.trim();
+
+      state.claimedHolidays[selectedHoliday.id] = {
+        start,
+        end: end || start,
+        note,
+        at: new Date().toISOString()
+      };
+      saveState();
+      document.getElementById('holiday-claim-modal').classList.add('hidden');
+      launchConfetti();
+      renderHolidays();
+    });
+
+    document.getElementById('unclaim-holiday-btn').addEventListener('click', () => {
+      if (!selectedHoliday) return;
+      delete state.claimedHolidays[selectedHoliday.id];
+      saveState();
+      document.getElementById('holiday-claim-modal').classList.add('hidden');
+      renderHolidays();
+    });
 
     function renderRedeemed() {
       const el = document.getElementById('redeemed-list');
@@ -535,14 +673,34 @@
       });
     });
 
-    // Add Idea modal
+    // Add Idea modal (Pass or Holiday)
     document.getElementById('open-add-btn').addEventListener('click', () => {
       document.getElementById('add-form-view').classList.remove('hidden');
       document.getElementById('add-success-view').classList.add('hidden');
       document.getElementById('idea-title').value = '';
       document.getElementById('idea-details').value = '';
       document.getElementById('idea-notes').value = '';
+      document.getElementById('idea-start').value = '';
+      document.getElementById('idea-end').value = '';
+      setIdeaType('pass');
       document.getElementById('add-modal').classList.remove('hidden');
+    });
+
+    function setIdeaType(type) {
+      selectedIdeaType = type;
+      document.querySelectorAll('.type-pill').forEach(b => {
+        const active = b.dataset.type === type;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('text-[#1C1917]', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('text-stone-500', !active);
+      });
+      document.getElementById('idea-holiday-dates').classList.toggle('hidden', type !== 'holiday');
+      document.getElementById('submit-idea-btn').textContent = type === 'holiday' ? 'Add Holiday Window' : 'Add to Spouse Pass';
+    }
+
+    document.querySelectorAll('.type-pill').forEach(btn => {
+      btn.addEventListener('click', () => setIdeaType(btn.dataset.type));
     });
 
     document.querySelectorAll('.tier-pill').forEach(btn => {
@@ -564,16 +722,40 @@
       const notes = document.getElementById('idea-notes').value.trim();
       if (!title) return;
 
-      const idea = {
-        id: 'custom-' + Date.now(),
-        title,
-        tier: selectedIdeaTier,
-        details: details || 'New idea added by Raquel',
-        notes,
-        custom: true,
-        createdAt: new Date().toISOString()
-      };
-      state.customPasses.unshift(idea);
+      let payload;
+      if (selectedIdeaType === 'holiday') {
+        const start = document.getElementById('idea-start').value;
+        const end = document.getElementById('idea-end').value || start;
+        const days = countDaysInclusive(start, end);
+        const id = 'custom-h-' + Date.now();
+        payload = {
+          id,
+          dates: title,
+          off: days > 0 ? `${days} ${days === 1 ? 'day' : 'days'}` : '1+ days',
+          note: details || notes || 'Custom holiday window',
+          tier: selectedIdeaTier,
+          defaultStart: start,
+          defaultEnd: end,
+          custom: true,
+          createdAt: new Date().toISOString()
+        };
+        state.customHolidays.unshift(payload);
+        if (start) {
+          state.claimedHolidays[id] = { start, end, note: notes, at: new Date().toISOString() };
+        }
+      } else {
+        payload = {
+          id: 'custom-' + Date.now(),
+          title,
+          tier: selectedIdeaTier,
+          details: details || 'New 1-day pass idea',
+          notes,
+          custom: true,
+          createdAt: new Date().toISOString()
+        };
+        state.customPasses.unshift(payload);
+      }
+
       saveState();
       renderAll();
 
@@ -583,14 +765,14 @@
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(idea)
+            body: JSON.stringify({ type: selectedIdeaType, ...payload })
           });
         } catch (e) {}
       }
 
-      const to = encodeURIComponent(state.settings.email || '');
-      const subject = encodeURIComponent(`New Spouse Pass Idea: ${title}`);
-      const body = encodeURIComponent(`Tier: ${selectedIdeaTier}\nDetails: ${idea.details}\nNotes: ${notes}`);
+      const to = encodeURIComponent(state.settings.email || 'jmskro@gmail.com');
+      const subject = encodeURIComponent(`New Spouse Pass ${selectedIdeaType === 'holiday' ? 'Holiday' : 'Idea'}: ${title}`);
+      const body = encodeURIComponent(`Type: ${selectedIdeaType}\nTier: ${selectedIdeaTier}\nDetails: ${details}\nNotes: ${notes}`);
       document.getElementById('email-jacob-link').href = `mailto:${to}?subject=${subject}&body=${body}`;
 
       document.getElementById('add-form-view').classList.add('hidden');
@@ -604,7 +786,7 @@
 
     // Settings modal
     document.getElementById('open-settings-btn').addEventListener('click', () => {
-      document.getElementById('setting-email').value = state.settings.email || '';
+      document.getElementById('setting-email').value = state.settings.email || 'jmskro@gmail.com';
       document.getElementById('setting-webhook').value = state.settings.webhook || '';
       document.getElementById('settings-modal').classList.remove('hidden');
     });
@@ -645,6 +827,11 @@
 
     const RECAPTCHA_SITE_KEY = "6Le2N1AuAAAAANMurRYMawe8B1NEM3H3ZBgxfvRD";
 
+    const USER_NAMES = {
+      "raquelskro@gmail.com": "Raquel",
+      "jmskro@gmail.com": "Jacob"
+    };
+
     try {
       const app = initializeApp(firebaseConfig);
 
@@ -661,6 +848,7 @@
       const authGate = document.getElementById("auth-gate");
       const authError = document.getElementById("auth-error");
       const signInBtn = document.getElementById("google-signin-btn");
+      const greetingEl = document.getElementById("user-greeting");
 
       let unsubscribeSnapshot = null;
 
@@ -692,6 +880,10 @@
         }
 
         if (user && user.emailVerified) {
+          const email = (user.email || "").toLowerCase();
+          const displayName = USER_NAMES[email] || (user.displayName ? user.displayName.split(" ")[0] : "there");
+          if (greetingEl) greetingEl.textContent = `Hi, ${displayName}`;
+
           authGate.style.display = "none";
           unsubscribeSnapshot = onSnapshot(
             sharedDocRef,
@@ -711,6 +903,7 @@
             }
           );
         } else {
+          if (greetingEl) greetingEl.textContent = "Welcome";
           authGate.style.display = "flex";
         }
       });
