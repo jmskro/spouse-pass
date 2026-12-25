@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#292524" />
+      <stop offset="100%" stop-color="#1C1917" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3DFB8" />
+      <stop offset="50%" stop-color="#E6CFA5" />
+      <stop offset="100%" stop-color="#C5A572" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed background (iOS rounds the corners automatically) -->
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <!-- Subtle inner gold hairline frame -->
+  <rect x="34" y="34" width="444" height="444" rx="86" fill="none" stroke="url(#gold)" stroke-width="4" opacity="0.45" />
+
+  <!-- Luxury Serif Monogram -->
+  <text
+    x="256"
+    y="328"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="248"
+    font-weight="600"
+    fill="url(#gold)"
+    letter-spacing="-4"
+  >R</text>
+
+  <!-- Tiny 2027 accent line -->
+  <text
+    x="256"
+    y="404"
+    text-anchor="middle"
+    font-family="Helvetica, Arial, sans-serif"
+    font-size="30"
+    font-weight="600"
+    fill="#B85D3B"
+    letter-spacing="10"
+  >2027</text>
+</svg>
