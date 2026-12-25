@@ -349,7 +349,7 @@
       { id: 'driskill', title: 'The Driskill Grill', tier: 'VIP No Kids', details: "Poke Pat Green's eyes out" },
       { id: 'ski-shores', title: 'Ski Shores', tier: 'Family Pass', details: 'Family double date with Sam, Bryan and Sloan' },
       { id: 'county-line', title: 'County Line on the Lake', tier: 'Family Pass', details: 'Church and Beef Ribs' },
-      { id: 'lady-bird-paddle', title: 'Lady Bird Lake Paddle Boats', tier: 'Family Pass', details: 'Afternoon out on the water with the family' },
+      { id: 'lady-bird-swan', title: 'Lady Bird Lake Swan Boats', tier: 'Family Pass', details: 'With Kids' },
       { id: 'josephine-house', title: 'Josephine House', tier: 'VIP No Kids', details: 'Brunch and a sitter' },
       { id: 'jeffreys', title: "Jeffrey's", tier: 'VIP No Kids', details: 'Celebrate a big win at HS Interiors' },
       { id: 'clarks', title: "Clark's", tier: 'VIP No Kids', details: 'Shrimp Toast' },
@@ -413,7 +413,16 @@
     };
 
     function allPasses() {
-      return [...state.customPasses, ...BASE_PASSES];
+      const seen = new Map();
+      const combined = [...BASE_PASSES, ...state.customPasses];
+      for (const p of combined) {
+        const key = (p.title || '').trim().toLowerCase();
+        if (!key) continue;
+        if (!seen.has(key)) {
+          seen.set(key, p);
+        }
+      }
+      return Array.from(seen.values());
     }
 
     function allHolidays() {
