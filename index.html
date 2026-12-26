@@ -734,6 +734,11 @@
             badgeLabel: `Holiday · ${h.tier}`,
             details: h.note || '',
             note: c.note || '',
+            start,
+            end
+          };
+        });
+
       const allItems = [...passItems, ...holidayItems];
       document.getElementById('redeemed-count').textContent = allItems.length;
 
