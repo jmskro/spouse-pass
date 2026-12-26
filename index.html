@@ -569,6 +569,101 @@
             ? `${formatShortDate(claimObj.start)} – ${formatShortDate(claimObj.end)} (${daysCount} ${daysCount === 1 ? 'day' : 'days'})`
             : '';
 
+          return `
+            <div class="rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${w.tier} · ${w.off}</span>
+                  <h3 class="font-serif text-lg font-semibold text-[#1C1917] mt-0.5">${w.dates}</h3>
+                  <p class="text-xs text-stone-500 mt-0.5">${w.note}</p>
+                  ${rangeLabel ? `<p class="text-xs font-semibold text-emerald-700 mt-1.5">${rangeLabel}</p>` : ''}
+                </div>
+                <button data-hid="${w.id}" class="claim-holiday-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${isClaimed ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-[#FAF8F5] text-[#1C1917] border border-stone-200'}">
+                  ${isClaimed ? 'Edit Dates' : 'Claim'}
+                </button>
+              </div>
+              ${isClaimed && claimObj && claimObj.start ? `
+                <button data-ics-hid="${w.id}" class="ics-holiday-btn mt-3 w-full py-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs font-semibold text-[#1C1917]">
+                  + Add to Apple Calendar
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('.claim-holiday-btn').forEach(btn => {
+          btn.addEventListener('click', () => openHolidayClaimModal(btn.dataset.hid));
+        });
+        el.querySelectorAll('.ics-holiday-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = allHolidays().find(x => x.id === btn.dataset.icsHid);
+            const c = state.claimedHolidays[btn.dataset.icsHid];
+            if (h && c && c.start) {
+              downloadIcsEvent(h.dates, c.start, c.end || c.start, `${h.tier} · ${h.note}${c.note ? ' — ' + c.note : ''}`);
+            }
+          });
+        });
+      };
+
+      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS]);
+      renderList('holiday-bonus-list', HOLIDAY_BONUS);
+    }
+
+    function openHolidayClaimModal(id) {
+      selectedHoliday = allHolidays().find(h => h.id === id);
+      if (!selectedHoliday) return;
+      const existing = state.claimedHolidays[id];
+      const existingObj = (existing && typeof existing === 'object') ? existing : null;
+
+      document.getElementById('hclaim-tier').textContent = selectedHoliday.tier;
+      document.getElementById('hclaim-title').textContent = selectedHoliday.dates;
+      document.getElementById('hclaim-note').textContent = selectedHoliday.note || '';
+      document.getElementById('hclaim-start').value = (existingObj && existingObj.start) || selectedHoliday.defaultStart || '';
+      document.getElementById('hclaim-end').value = (existingObj && existingObj.end) || selectedHoliday.defaultEnd || '';
+      document.getElementById('hclaim-user-note').value = (existingObj && existingObj.note) || '';
+      document.getElementById('unclaim-holiday-btn').classList.toggle('hidden', !existing);
+      updateHolidayDurationLabel();
+      document.getElementById('holiday-claim-modal').classList.remove('hidden');
+    }
+
+    function updateHolidayDurationLabel() {
+      const s = document.getElementById('hclaim-start').value;
+      const e = document.getElementById('hclaim-end').value;
+      const days = countDaysInclusive(s, e);
+      document.getElementById('hclaim-duration').textContent = days > 0 ? `${days} ${days === 1 ? 'day' : 'days'} off` : '';
+    }
+
+    document.getElementById('hclaim-start').addEventListener('change', updateHolidayDurationLabel);
+    document.getElementById('hclaim-end').addEventListener('change', updateHolidayDurationLabel);
+
+    document.getElementById('confirm-hclaim-btn').addEventListener('click', () => {
+      if (!selectedHoliday) return;
+      const start = document.getElementById('hclaim-start').value;
+      const end = document.getElementById('hclaim-end').value || start;
+      const note = document.getElementById('hclaim-user-note').value.trim();
+      state.claimedHolidays[selectedHoliday.id] = { start, end, note, at: new Date().toISOString() };
+      saveState();
+      document.getElementById('holiday-claim-modal').classList.add('hidden');
+      launchConfetti();
+      renderAll();
+    });
+
+    document.getElementById('hclaim-cal-btn').addEventListener('click', () => {
+      if (!selectedHoliday) return;
+      const start = document.getElementById('hclaim-start').value;
+      const end = document.getElementById('hclaim-end').value || start;
+      const note = document.getElementById('hclaim-user-note').value.trim();
+      downloadIcsEvent(selectedHoliday.dates, start, end, `${selectedHoliday.tier} · ${selectedHoliday.note}${note ? ' — ' + note : ''}`);
+    });
+
+    document.getElementById('unclaim-holiday-btn').addEventListener('click', () => {
+      if (!selectedHoliday) return;
+      delete state.claimedHolidays[selectedHoliday.id];
+      saveState();
+      document.getElementById('holiday-claim-modal').classList.add('hidden');
+      renderAll();
+    });
+
     function formatGapLabel(prevEndStr, nextStartStr) {
       if (!prevEndStr || !nextStartStr) return null;
       const prev = new Date(prevEndStr + 'T00:00:00');
@@ -872,6 +967,45 @@
 
     document.getElementById('close-add-success').addEventListener('click', () => {
       document.getElementById('add-modal').classList.add('hidden');
+    });
+
+    // Open Add Idea modal + type/tier toggles
+    document.getElementById('open-add-btn').addEventListener('click', () => {
+      document.getElementById('add-form-view').classList.remove('hidden');
+      document.getElementById('add-success-view').classList.add('hidden');
+      document.getElementById('idea-title').value = '';
+      document.getElementById('idea-details').value = '';
+      document.getElementById('idea-notes').value = '';
+      document.getElementById('idea-start').value = '';
+      document.getElementById('idea-end').value = '';
+      document.getElementById('add-modal').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.type-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        selectedIdeaType = pill.dataset.type;
+        document.querySelectorAll('.type-pill').forEach(p => {
+          const active = p.dataset.type === selectedIdeaType;
+          p.classList.toggle('bg-white', active);
+          p.classList.toggle('text-[#1C1917]', active);
+          p.classList.toggle('shadow-sm', active);
+          p.classList.toggle('text-stone-500', !active);
+        });
+        document.getElementById('idea-holiday-dates').classList.toggle('hidden', selectedIdeaType !== 'holiday');
+      });
+    });
+
+    document.querySelectorAll('.tier-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        selectedIdeaTier = pill.dataset.tier;
+        document.querySelectorAll('.tier-pill').forEach(p => {
+          const active = p.dataset.tier === selectedIdeaTier;
+          p.classList.toggle('bg-[#1C1917]', active);
+          p.classList.toggle('text-white', active);
+          p.classList.toggle('bg-stone-100', !active);
+          p.classList.toggle('text-stone-600', !active);
+        });
+      });
     });
 
     // Settings modal
