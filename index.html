@@ -141,18 +141,25 @@
 
     <!-- Tab: Redeemed -->
     <main id="tab-redeemed" class="px-5 pt-4 flex-1 hidden">
-      <div class="mb-3">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">Your History</p>
-        <h2 class="font-serif text-2xl font-semibold text-[#1C1917]">Redeemed Timeline</h2>
-        <p class="text-xs text-stone-500 mt-0.5">Tap categories below to toggle visibility on or off.</p>
+      <div class="rounded-2xl bg-[#1C1917] text-[#FAF8F5] p-4 shadow-lg shadow-stone-900/10 mb-5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E6CFA5]">All-Access Member</p>
+          <p class="font-serif text-lg mt-0.5">Redeemed Passes</p>
+        </div>
+        <div class="text-right">
+          <span id="redeemed-count" class="font-serif text-3xl text-[#E6CFA5] font-semibold">0</span>
+          <p class="text-[11px] text-stone-400">booked</p>
+        </div>
       </div>
-      <!-- Toggleable Visibility Filters -->
+
+      <!-- Filter Pills -->
       <div id="redeemed-filters" class="flex gap-2 overflow-x-auto hide-scrollbar pb-3 mb-2">
-        <button data-rfilter="Spouse Pass" class="rfilter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">Spouse Pass</button>
-        <button data-rfilter="Family Pass" class="rfilter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">Family Pass</button>
-        <button data-rfilter="VIP No Kids" class="rfilter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">VIP No Kids</button>
-        <button data-rfilter="Premier Solo" class="rfilter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">Premier Solo</button>
-        <button data-rfilter="Holidays" class="rfilter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">Holidays</button>
+        <button data-rfilter="All" class="rfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">All</button>
+        <button data-rfilter="Spouse Pass" class="rfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Spouse Pass</button>
+        <button data-rfilter="Family Pass" class="rfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Family Pass</button>
+        <button data-rfilter="VIP No Kids" class="rfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">VIP No Kids</button>
+        <button data-rfilter="Premier Solo" class="rfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Premier Solo</button>
+        <button data-rfilter="Holidays" class="rfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Holidays</button>
       </div>
       <div id="redeemed-list" class="space-y-2"></div>
     </main>
@@ -398,7 +405,7 @@
     state.settings = state.settings || { email: 'jmskro@gmail.com', webhook: '' };
 
     let activeFilter = 'All';
-    let redeemedVisibleFilters = new Set(['Spouse Pass', 'Family Pass', 'VIP No Kids', 'Premier Solo', 'Holidays']);
+    let activeRedeemedFilter = 'All';
     let selectedPass = null;
     let selectedHoliday = null;
     let selectedIdeaType = 'pass';
@@ -721,12 +728,12 @@
             badgeLabel: `Holiday · ${h.tier}`,
             details: h.note || '',
             note: c.note || '',
-            start,
-            end
-          };
-        });
+      const allItems = [...passItems, ...holidayItems];
+      document.getElementById('redeemed-count').textContent = allItems.length;
 
-      const visible = [...passItems, ...holidayItems].filter(item => redeemedVisibleFilters.has(item.category));
+      const visible = activeRedeemedFilter === 'All'
+        ? allItems
+        : allItems.filter(item => item.category === activeRedeemedFilter);
 
       visible.sort((a, b) => {
         if (a.start && b.start) return a.start.localeCompare(b.start);
@@ -884,19 +891,19 @@
     // Redeemed page toggleable visibility filter pills
     document.querySelectorAll('.rfilter-pill').forEach(pill => {
       pill.addEventListener('click', () => {
-        const cat = pill.dataset.rfilter;
-        if (redeemedVisibleFilters.has(cat)) {
-          redeemedVisibleFilters.delete(cat);
-        } else {
-          redeemedVisibleFilters.add(cat);
-        }
-        const active = redeemedVisibleFilters.has(cat);
-        pill.classList.toggle('bg-[#1C1917]', active);
-        pill.classList.toggle('text-white', active);
-        pill.classList.toggle('bg-white', !active);
-        pill.classList.toggle('text-stone-500', !active);
-        pill.classList.toggle('border', !active);
-        pill.classList.toggle('border-stone-200', !active);
+    // Redeemed page filter pills
+    document.querySelectorAll('.rfilter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeRedeemedFilter = pill.dataset.rfilter;
+        document.querySelectorAll('.rfilter-pill').forEach(p => {
+          const active = p.dataset.rfilter === activeRedeemedFilter;
+          p.classList.toggle('bg-[#1C1917]', active);
+          p.classList.toggle('text-white', active);
+          p.classList.toggle('bg-white', !active);
+          p.classList.toggle('text-stone-600', !active);
+          p.classList.toggle('border', !active);
+          p.classList.toggle('border-stone-200', !active);
+        });
         renderRedeemed();
       });
     });
