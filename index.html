@@ -129,7 +129,7 @@
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">2027 Calendar</p>
           <h2 class="font-serif text-2xl font-semibold text-[#1C1917]">Holiday Windows</h2>
-          <p class="text-xs text-stone-500 mt-1">Tap Claim to pick dates, then add straight to Apple Calendar.</p>
+          <p class="text-xs text-stone-500 mt-1">Tap Claim to pick dates and move it to Redeemed.</p>
         </div>
       </div>
 
@@ -251,9 +251,6 @@
 
       <button id="confirm-hclaim-btn" class="mt-5 w-full rounded-2xl bg-[#1C1917] text-[#FAF8F5] py-3.5 text-sm font-semibold active:scale-[0.98] transition">
         Save Holiday Dates
-      </button>
-      <button id="hclaim-cal-btn" class="mt-2.5 w-full rounded-2xl bg-[#FAF8F5] text-[#1C1917] border border-stone-200 py-3 text-xs font-semibold active:scale-[0.98] transition">
-        + Add to Apple Calendar (.ics)
       </button>
       <button id="unclaim-holiday-btn" class="hidden mt-2 w-full py-2 text-xs font-semibold text-[#B85D3B]">
         Remove Claim
@@ -403,7 +400,12 @@
     ];
 
     const STORAGE_KEY = 'spousePassState_v1';
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let state = {};
+    try {
+      state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    } catch (e) {
+      state = {};
+    }
     state.redeemed = state.redeemed || {};
     state.claimedHolidays = state.claimedHolidays || {};
     state.customPasses = state.customPasses || [];
@@ -571,49 +573,38 @@
     }
 
     function renderHolidays() {
-      const renderList = (elId, items) => {
+      const renderList = (elId, items, emptyText) => {
         const el = document.getElementById(elId);
-        el.innerHTML = items.map(w => {
-          const claim = state.claimedHolidays[w.id];
-          const isClaimed = !!claim;
-          const claimObj = (claim && typeof claim === 'object') ? claim : null;
-          const daysCount = claimObj ? countDaysInclusive(claimObj.start, claimObj.end) : 0;
-          const rangeLabel = claimObj && claimObj.start && claimObj.end
-            ? `${formatShortDate(claimObj.start)} – ${formatShortDate(claimObj.end)} (${daysCount} ${daysCount === 1 ? 'day' : 'days'})`
-            : '';
+        const unclaimed = items.filter(w => !state.claimedHolidays[w.id]);
 
-          return `
-            <div class="rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${w.tier} · ${w.off}</span>
-                  <h3 class="font-serif text-lg font-semibold text-[#1C1917] mt-0.5">${w.dates}</h3>
-                  <p class="text-xs text-stone-500 mt-0.5">${w.note}</p>
-                  ${rangeLabel ? `<p class="text-xs font-semibold text-emerald-700 mt-1.5">${rangeLabel}</p>` : ''}
-                </div>
-                <button data-hid="${w.id}" class="claim-holiday-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${isClaimed ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-[#FAF8F5] text-[#1C1917] border border-stone-200'}">
-                  ${isClaimed ? 'Edit Dates' : 'Claim'}
-                </button>
+        if (!unclaimed.length) {
+          el.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center border border-stone-200/70 text-sm text-stone-400">${emptyText}</div>`;
+          return;
+        }
+
+        el.innerHTML = unclaimed.map(w => `
+          <div class="rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B85D3B]">${w.tier} · ${w.off}</span>
+                <h3 class="font-serif text-lg font-semibold text-[#1C1917] mt-0.5">${w.dates}</h3>
+                <p class="text-xs text-stone-500 mt-0.5">${w.note}</p>
               </div>
-              ${isClaimed && claimObj && claimObj.start ? `
-                <button data-ics-hid="${w.id}" class="ics-holiday-btn mt-3 w-full py-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs font-semibold text-[#1C1917]">
-                  + Add to Apple Calendar
-                </button>
-              ` : ''}
+              <button data-hid="${w.id}" class="claim-holiday-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition bg-[#FAF8F5] text-[#1C1917] border border-stone-200">
+                Claim
+              </button>
             </div>
-          `;
-        }).join('');
+          </div>
+        `).join('');
 
         el.querySelectorAll('.claim-holiday-btn').forEach(btn => {
           btn.addEventListener('click', () => openHolidayClaimModal(btn.dataset.hid));
         });
-        el.querySelectorAll('.ics-holiday-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const h = allHolidays().find(x => x.id === btn.dataset.icsHid);
-            const c = state.claimedHolidays[btn.dataset.icsHid];
-            if (h && c && c.start) {
-              downloadIcsEvent(h.dates, c.start, c.end || c.start, `${h.tier} · ${h.note}${c.note ? ' — ' + c.note : ''}`);
-            }
+      };
+
+      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS], 'All holiday windows are claimed!');
+      renderList('holiday-bonus-list', HOLIDAY_BONUS, 'All bonus gaps are claimed!');
+    }
           });
         });
       };
@@ -659,14 +650,6 @@
       document.getElementById('holiday-claim-modal').classList.add('hidden');
       launchConfetti();
       renderAll();
-    });
-
-    document.getElementById('hclaim-cal-btn').addEventListener('click', () => {
-      if (!selectedHoliday) return;
-      const start = document.getElementById('hclaim-start').value;
-      const end = document.getElementById('hclaim-end').value || start;
-      const note = document.getElementById('hclaim-user-note').value.trim();
-      downloadIcsEvent(selectedHoliday.dates, start, end, `${selectedHoliday.tier} · ${selectedHoliday.note}${note ? ' — ' + note : ''}`);
     });
 
     document.getElementById('unclaim-holiday-btn').addEventListener('click', () => {
