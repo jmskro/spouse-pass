@@ -147,9 +147,6 @@
       </div>
 
       <div class="space-y-3 mb-6" id="holiday-windows-list"></div>
-
-      <h3 class="font-serif text-lg font-semibold text-[#1C1917] mb-3">Bonus School-Break Gaps</h3>
-      <div class="space-y-3" id="holiday-bonus-list"></div>
     </main>
 
     <!-- Tab: Redeemed -->
@@ -619,19 +616,49 @@
       const countEl = document.getElementById('holiday-available-count');
       if (countEl) countEl.textContent = totalUnclaimed;
 
-      const renderList = (elId, items, emptyMessage) => {
-        const el = document.getElementById(elId);
-        const unclaimed = items
-          .map(w => ({ ...w, tier: state.tierOverrides[w.id] || w.tier }))
-          .filter(w => !state.claimedHolidays[w.id])
-          .filter(w => activeHolidayFilter === 'All' || w.tier === activeHolidayFilter);
+      const el = document.getElementById('holiday-windows-list');
+      const unclaimed = allH
+        .filter(w => !state.claimedHolidays[w.id])
+        .filter(w => activeHolidayFilter === 'All' || w.tier === activeHolidayFilter);
 
-        if (!unclaimed.length) {
-          el.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center border border-stone-200/70 text-sm text-stone-400">${emptyMessage}</div>`;
-          return;
+      if (!unclaimed.length) {
+        el.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center border border-stone-200/70 text-sm text-stone-400">${activeHolidayFilter === 'All' ? 'All holiday windows are claimed! View them in Redeemed.' : 'No unclaimed holiday windows in this category.'}</div>`;
+        return;
+      }
+
+      unclaimed.sort((a, b) => {
+        if (a.defaultStart && b.defaultStart) return a.defaultStart.localeCompare(b.defaultStart);
+        if (a.defaultStart) return -1;
+        if (b.defaultStart) return 1;
+        return a.dates.localeCompare(b.dates);
+      });
+
+      const getQuarterLabel = (dateStr) => {
+        if (!dateStr) return 'Unscheduled';
+        const month = parseInt(dateStr.split('-')[1], 10);
+        if (month >= 1 && month <= 3) return 'Q1';
+        if (month >= 4 && month <= 6) return 'Q2';
+        if (month >= 7 && month <= 9) return 'Q3';
+        if (month >= 10 && month <= 12) return 'Q4';
+        return 'Unscheduled';
+      };
+
+      const chunks = [];
+      let lastQuarter = null;
+      unclaimed.forEach(w => {
+        const q = getQuarterLabel(w.defaultStart);
+        if (q !== lastQuarter) {
+          chunks.push(`
+            <div class="flex items-center justify-center py-0.5 ${lastQuarter ? 'pt-3' : ''}">
+              <div class="h-px w-6 bg-stone-300/80"></div>
+              <span class="mx-2 px-3 py-1 rounded-full bg-[#EFE8DE] border border-stone-200/80 text-[11px] font-semibold text-stone-600 shadow-sm">${q}</span>
+              <div class="h-px w-6 bg-stone-300/80"></div>
+            </div>
+          `);
+          lastQuarter = q;
         }
 
-        el.innerHTML = unclaimed.map(w => `
+        chunks.push(`
           <div class="rounded-2xl bg-white p-4 border border-stone-200/80 shadow-sm">
             <div class="flex items-start justify-between gap-3">
               <div>
@@ -644,15 +671,14 @@
               </button>
             </div>
           </div>
-        `).join('');
+        `);
+      });
 
-        el.querySelectorAll('.claim-holiday-btn').forEach(btn => {
-          btn.addEventListener('click', () => openHolidayClaimModal(btn.dataset.hid));
-        });
-      };
+      el.innerHTML = chunks.join('');
 
-      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS], activeHolidayFilter === 'All' ? 'All holiday windows are claimed! View them in Redeemed.' : 'No unclaimed holiday windows in this category.');
-      renderList('holiday-bonus-list', HOLIDAY_BONUS, activeHolidayFilter === 'All' ? 'All bonus gaps are claimed! View them in Redeemed.' : 'No unclaimed bonus gaps in this category.');
+      el.querySelectorAll('.claim-holiday-btn').forEach(btn => {
+        btn.addEventListener('click', () => openHolidayClaimModal(btn.dataset.hid));
+      });
     }
 
     function openHolidayClaimModal(id) {
