@@ -125,11 +125,25 @@
 
     <!-- Tab: Holidays -->
     <main id="tab-holidays" class="px-5 pt-4 flex-1 hidden">
-      <div class="mb-4 flex items-start justify-between gap-3">
+      <div class="rounded-2xl bg-[#1C1917] text-[#FAF8F5] p-4 shadow-lg shadow-stone-900/10 mb-5 flex items-center justify-between">
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">2027 Calendar</p>
-          <h2 class="font-serif text-2xl font-semibold text-[#1C1917]">Holiday Windows</h2>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E6CFA5]">All-Access Member</p>
+          <p class="font-serif text-lg mt-0.5">Holiday Windows</p>
         </div>
+        <div class="text-right">
+          <span id="holiday-available-count" class="font-serif text-3xl text-[#E6CFA5] font-semibold">0</span>
+          <p class="text-[11px] text-stone-400">ready to claim</p>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div id="holiday-filters" class="flex gap-2 overflow-x-auto hide-scrollbar pb-3 mb-2">
+        <button data-hfilter="All" class="hfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1C1917] text-white transition">All</button>
+        <button data-hfilter="Family Holiday" class="hfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Family Holiday</button>
+        <button data-hfilter="VIP No Kids" class="hfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">VIP No Kids</button>
+        <button data-hfilter="Spouse Pass" class="hfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Spouse Pass</button>
+        <button data-hfilter="Family Pass" class="hfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Family Pass</button>
+        <button data-hfilter="Premier Solo" class="hfilter-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-stone-600 border border-stone-200 transition">Premier Solo</button>
       </div>
 
       <div class="space-y-3 mb-6" id="holiday-windows-list"></div>
@@ -206,6 +220,15 @@
 
       <div class="mt-4 space-y-3">
         <div>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Category</label>
+          <select id="redeem-tier-select" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20">
+            <option value="Spouse Pass">Spouse Pass</option>
+            <option value="Family Pass">Family Pass</option>
+            <option value="VIP No Kids">VIP No Kids</option>
+            <option value="Premier Solo">Premier Solo</option>
+          </select>
+        </div>
+        <div>
           <label class="text-xs font-semibold text-stone-600 block mb-1">Date (1-day pass)</label>
           <input id="redeem-date" type="date" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20" />
         </div>
@@ -231,6 +254,16 @@
       <p id="hclaim-note" class="text-sm text-stone-500 mt-1"></p>
 
       <div class="mt-4 space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-stone-600 block mb-1">Category</label>
+          <select id="hclaim-tier-select" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1C1917]/20">
+            <option value="Family Holiday">Family Holiday</option>
+            <option value="VIP No Kids">VIP No Kids</option>
+            <option value="Spouse Pass">Spouse Pass</option>
+            <option value="Family Pass">Family Pass</option>
+            <option value="Premier Solo">Premier Solo</option>
+          </select>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-semibold text-stone-600 block mb-1">Start Date</label>
@@ -409,9 +442,11 @@
     state.claimedHolidays = state.claimedHolidays || {};
     state.customPasses = state.customPasses || [];
     state.customHolidays = state.customHolidays || [];
+    state.tierOverrides = state.tierOverrides || {};
     state.settings = state.settings || { email: 'jmskro@gmail.com', webhook: '' };
 
     let activeFilter = 'All';
+    let activeHolidayFilter = 'All';
     let activeRedeemedFilter = 'All';
     let selectedPass = null;
     let selectedHoliday = null;
@@ -433,6 +468,7 @@
       state.claimedHolidays = cloudData.claimedHolidays || {};
       state.customPasses = cloudData.customPasses || [];
       state.customHolidays = cloudData.customHolidays || [];
+      state.tierOverrides = cloudData.tierOverrides || {};
       if (cloudData.settings) state.settings = cloudData.settings;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -447,14 +483,17 @@
         const key = (p.title || '').trim().toLowerCase();
         if (!key) continue;
         if (!seen.has(key)) {
-          seen.set(key, p);
+          seen.set(key, { ...p, tier: state.tierOverrides[p.id] || p.tier });
         }
       }
       return Array.from(seen.values());
     }
 
     function allHolidays() {
-      return [...state.customHolidays, ...HOLIDAY_WINDOWS, ...HOLIDAY_BONUS];
+      return [...state.customHolidays, ...HOLIDAY_WINDOWS, ...HOLIDAY_BONUS].map(h => ({
+        ...h,
+        tier: state.tierOverrides[h.id] || h.tier
+      }));
     }
 
     function countDaysInclusive(startStr, endStr) {
@@ -575,9 +614,17 @@
     }
 
     function renderHolidays() {
+      const allH = allHolidays();
+      const totalUnclaimed = allH.filter(w => !state.claimedHolidays[w.id]).length;
+      const countEl = document.getElementById('holiday-available-count');
+      if (countEl) countEl.textContent = totalUnclaimed;
+
       const renderList = (elId, items, emptyMessage) => {
         const el = document.getElementById(elId);
-        const unclaimed = items.filter(w => !state.claimedHolidays[w.id]);
+        const unclaimed = items
+          .map(w => ({ ...w, tier: state.tierOverrides[w.id] || w.tier }))
+          .filter(w => !state.claimedHolidays[w.id])
+          .filter(w => activeHolidayFilter === 'All' || w.tier === activeHolidayFilter);
 
         if (!unclaimed.length) {
           el.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center border border-stone-200/70 text-sm text-stone-400">${emptyMessage}</div>`;
@@ -604,8 +651,8 @@
         });
       };
 
-      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS], 'All holiday windows are claimed! View them in Redeemed.');
-      renderList('holiday-bonus-list', HOLIDAY_BONUS, 'All bonus gaps are claimed! View them in Redeemed.');
+      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS], activeHolidayFilter === 'All' ? 'All holiday windows are claimed! View them in Redeemed.' : 'No unclaimed holiday windows in this category.');
+      renderList('holiday-bonus-list', HOLIDAY_BONUS, activeHolidayFilter === 'All' ? 'All bonus gaps are claimed! View them in Redeemed.' : 'No unclaimed bonus gaps in this category.');
     }
 
     function openHolidayClaimModal(id) {
@@ -615,6 +662,7 @@
       const existingObj = (existing && typeof existing === 'object') ? existing : null;
 
       document.getElementById('hclaim-tier').textContent = selectedHoliday.tier;
+      document.getElementById('hclaim-tier-select').value = selectedHoliday.tier;
       document.getElementById('hclaim-title').textContent = selectedHoliday.dates;
       document.getElementById('hclaim-note').textContent = selectedHoliday.note || '';
       document.getElementById('hclaim-start').value = (existingObj && existingObj.start) || selectedHoliday.defaultStart || '';
@@ -634,9 +682,16 @@
 
     document.getElementById('hclaim-start').addEventListener('change', updateHolidayDurationLabel);
     document.getElementById('hclaim-end').addEventListener('change', updateHolidayDurationLabel);
+    document.getElementById('hclaim-tier-select').addEventListener('change', (e) => {
+      document.getElementById('hclaim-tier').textContent = e.target.value;
+    });
 
     document.getElementById('confirm-hclaim-btn').addEventListener('click', () => {
       if (!selectedHoliday) return;
+      const chosenTier = document.getElementById('hclaim-tier-select').value;
+      if (chosenTier) {
+        state.tierOverrides[selectedHoliday.id] = chosenTier;
+      }
       const start = document.getElementById('hclaim-start').value;
       const end = document.getElementById('hclaim-end').value || start;
       const note = document.getElementById('hclaim-user-note').value.trim();
@@ -828,6 +883,7 @@
       selectedPass = allPasses().find(p => p.id === id);
       if (!selectedPass) return;
       document.getElementById('redeem-tier').textContent = selectedPass.tier;
+      document.getElementById('redeem-tier-select').value = selectedPass.tier;
       document.getElementById('redeem-title').textContent = selectedPass.title;
       document.getElementById('redeem-details').textContent = selectedPass.details;
       document.getElementById('redeem-date').value = '';
@@ -835,8 +891,16 @@
       document.getElementById('redeem-modal').classList.remove('hidden');
     }
 
+    document.getElementById('redeem-tier-select').addEventListener('change', (e) => {
+      document.getElementById('redeem-tier').textContent = e.target.value;
+    });
+
     document.getElementById('confirm-redeem-btn').addEventListener('click', () => {
       if (!selectedPass) return;
+      const chosenTier = document.getElementById('redeem-tier-select').value;
+      if (chosenTier) {
+        state.tierOverrides[selectedPass.id] = chosenTier;
+      }
       state.redeemed[selectedPass.id] = {
         date: document.getElementById('redeem-date').value,
         note: document.getElementById('redeem-note').value.trim(),
@@ -874,6 +938,23 @@
           p.classList.toggle('text-stone-600', !active);
         });
         renderPasses();
+      });
+    });
+
+    // Holiday page filter pills
+    document.querySelectorAll('.hfilter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeHolidayFilter = pill.dataset.hfilter;
+        document.querySelectorAll('.hfilter-pill').forEach(p => {
+          const active = p.dataset.hfilter === activeHolidayFilter;
+          p.classList.toggle('bg-[#1C1917]', active);
+          p.classList.toggle('text-white', active);
+          p.classList.toggle('bg-white', !active);
+          p.classList.toggle('text-stone-600', !active);
+          p.classList.toggle('border', !active);
+          p.classList.toggle('border-stone-200', !active);
+        });
+        renderHolidays();
       });
     });
 
