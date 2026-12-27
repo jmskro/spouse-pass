@@ -129,7 +129,6 @@
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B85D3B]">2027 Calendar</p>
           <h2 class="font-serif text-2xl font-semibold text-[#1C1917]">Holiday Windows</h2>
-          <p class="text-xs text-stone-500 mt-1">Tap Claim to pick dates and move it to Redeemed.</p>
         </div>
       </div>
 
@@ -420,7 +419,9 @@
     let selectedIdeaTier = 'Spouse Pass';
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
       if (window.syncSpousePassToCloud) {
         window.syncSpousePassToCloud(state);
       }
@@ -433,7 +434,9 @@
       state.customPasses = cloudData.customPasses || [];
       state.customHolidays = cloudData.customHolidays || [];
       if (cloudData.settings) state.settings = cloudData.settings;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
       renderAll();
     };
 
@@ -471,7 +474,6 @@
     function downloadIcsEvent(title, startDate, endDate, description) {
       if (!startDate) return;
       const cleanStart = startDate.replace(/-/g, '');
-      // iCal DTEND for all-day events is exclusive (day after endDate)
       const endObj = new Date((endDate || startDate) + 'T00:00:00');
       endObj.setDate(endObj.getDate() + 1);
       const y = endObj.getFullYear();
@@ -573,12 +575,12 @@
     }
 
     function renderHolidays() {
-      const renderList = (elId, items, emptyText) => {
+      const renderList = (elId, items, emptyMessage) => {
         const el = document.getElementById(elId);
         const unclaimed = items.filter(w => !state.claimedHolidays[w.id]);
 
         if (!unclaimed.length) {
-          el.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center border border-stone-200/70 text-sm text-stone-400">${emptyText}</div>`;
+          el.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center border border-stone-200/70 text-sm text-stone-400">${emptyMessage}</div>`;
           return;
         }
 
@@ -602,15 +604,8 @@
         });
       };
 
-      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS], 'All holiday windows are claimed!');
-      renderList('holiday-bonus-list', HOLIDAY_BONUS, 'All bonus gaps are claimed!');
-    }
-          });
-        });
-      };
-
-      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS]);
-      renderList('holiday-bonus-list', HOLIDAY_BONUS);
+      renderList('holiday-windows-list', [...state.customHolidays, ...HOLIDAY_WINDOWS], 'All holiday windows are claimed! View them in Redeemed.');
+      renderList('holiday-bonus-list', HOLIDAY_BONUS, 'All bonus gaps are claimed! View them in Redeemed.');
     }
 
     function openHolidayClaimModal(id) {
@@ -1023,7 +1018,6 @@
     document.getElementById('refresh-app-btn').addEventListener('click', () => {
       const btn = document.getElementById('refresh-app-btn');
       btn.querySelector('span').textContent = 'Refreshing...';
-      // Append cache-busting query param so iOS Home Screen fetches the latest index.html
       const url = new URL(window.location.href);
       url.searchParams.set('v', Date.now());
       window.location.replace(url.toString());
